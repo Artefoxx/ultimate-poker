@@ -4,8 +4,10 @@ import strategy.{HandAnalysis, FiveCardStrategy, SevenCardStrategy}
 import observer.Observer
 import model.*
 import controller.GameController
+import scala.swing.Publisher
+import command.CommandParser
 
-class TextUI(controller: GameController) extends Observer:
+class TextUI(controller: GameController) extends Observer with Publisher:
 
   private val handAnalysis = new HandAnalysis(
     FiveCardStrategy,
@@ -56,3 +58,34 @@ class TextUI(controller: GameController) extends Observer:
 
   override def update(): Unit =
     showGame(controller.getGameState)
+  
+
+  def processInput(input: String): Unit =
+    publish(InputEntered(input.trim.toLowerCase))
+
+  reactions += {
+    case InputEntered(input) =>
+      input match
+        case "undo" =>
+          printResult(controller.undo())
+
+        case "redo" =>
+          printResult(controller.redo())
+
+        case value =>
+          CommandParser.parse(value) match
+            case Some(gameCommand) =>
+              printResult(controller.executeCommand(gameCommand))
+
+            case None =>
+              println("Unknown command")
+  }
+
+  private def printResult(result: Either[String, Unit]): Unit =
+    result match
+      case Left(error) =>
+        println(s"Invalid action: $error")
+
+      case Right(_) =>
+        println("Action completed successfully.")
+

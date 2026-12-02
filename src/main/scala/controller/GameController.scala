@@ -5,6 +5,7 @@ import validation.BetValidationChain
 import state.PhaseState
 import factory.{GameFactory, StandardGameFactory}
 import model.*
+import scala.util.{Try, Success, Failure}
 
 class GameController(gameFactory: GameFactory = new StandardGameFactory()) extends Observable:
 
@@ -24,6 +25,7 @@ class GameController(gameFactory: GameFactory = new StandardGameFactory()) exten
   override def notifyObservers(): Unit =
     observers.foreach(o => o.update())
 
+  
   def executeCommand(command: GameCommand): Either[String, Unit] =
     BetValidationChain.validator.validate(game, command) match
       case Left(error) =>
@@ -31,18 +33,27 @@ class GameController(gameFactory: GameFactory = new StandardGameFactory()) exten
 
       case Right(_) =>
         val previousGame = game
-        val currentState = PhaseState.from(game.phase)
-        val updatedGame  = command.execute(game)
 
-        game = currentState.afterAction(updatedGame, command)
+        val result = Try {
+          val currentState = PhaseState.from(game.phase)
+          val updatedGame = command.execute(game)
 
-        undoManager = undoManager.record(command, previousGame)
+          currentState.afterAction(updatedGame, command)
+        }
 
-        notifyObservers()
-        Right(())
-  
+        result match
+          case Success(newGame) =>
+            game = newGame
+            undoManager = undoManager.record(command, previousGame)
+
+            notifyObservers()
+            Right(())
+
+          case Failure(exception) =>
+            Left(exception.getMessage)
+
   def undo(): Either[String, Unit] = 
-    undoManager.undo() match
+    undoManager.undo(game) match
       case None => 
         Left("Nothing to undo")
       
@@ -52,4 +63,15 @@ class GameController(gameFactory: GameFactory = new StandardGameFactory()) exten
 
         notifyObservers()
         Right(())
+  def redo(): Either[String, Unit] =
+  undoManager.redo(game) match
+    case None =>
+      Left("Nothing to redo")
+
+    case Some((restoredGame, updatedManager)) =>
+      game = restoredGame
+      undoManager = updatedManager
+
+      notifyObservers()
+      Right(())
     
