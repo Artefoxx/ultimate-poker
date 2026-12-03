@@ -6,6 +6,7 @@ import state.PhaseState
 import factory.{GameFactory, StandardGameFactory}
 import model.*
 import scala.util.{Try, Success, Failure}
+import command.{GameCommand, UndoManager, NextRoundCommand}
 
 class GameController(gameFactory: GameFactory = new StandardGameFactory()) extends Observable:
 
@@ -38,7 +39,13 @@ class GameController(gameFactory: GameFactory = new StandardGameFactory()) exten
           val currentState = PhaseState.from(game.phase)
           val updatedGame = command.execute(game)
 
-          currentState.afterAction(updatedGame, command)
+          val nextGame = currentState.afterAction(updatedGame, command)
+
+          if nextGame.phase == GamePhase.Showdown then 
+            RoundSettlement.settle(nextGame)
+          else 
+            nextGame
+
         }
 
         result match
@@ -74,4 +81,23 @@ class GameController(gameFactory: GameFactory = new StandardGameFactory()) exten
 
       notifyObservers()
       Right(())
+  
+  def nextRound(): Either[String, Unit] =
+
+    val command = NextRoundCommand(gameFactory)
+    val previousGame = game
+
+    Try(command.execute(game)) match
+      
+      case Success(newGame) =>
+        game = newGame
+
+        undoManager = undoManager.record(command, previousGame)
+
+        notifyObservers()
+        Right(())
+
+      case Failure(exception) => 
+        Left(exception.getMessage)
+    
     

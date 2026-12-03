@@ -54,6 +54,14 @@ class TextUI(controller: GameController) extends Observer with Publisher:
       game.dealerCards.foreach(card => println(s"${card.rank} of ${card.suit}"))
     else println("Hidden")
 
+    if game.phase == GamePhase.Showdown then
+      val result = RoundResult.evaluate(game)
+
+      println("\n--- Round result ---")
+      println(s"Player hand: ${result.playerHand.rank}")
+      println(s"Dealer hand: ${result.dealerHand.rank}")
+      println(s"Result: ${result.outcome}")
+
     println("==================================\n")
 
   override def update(): Unit =
@@ -71,6 +79,9 @@ class TextUI(controller: GameController) extends Observer with Publisher:
 
         case "redo" =>
           printResult(controller.redo())
+        
+        case "next" =>
+          printResult(controller.nextRound())
 
         case value =>
           CommandParser.parse(value) match

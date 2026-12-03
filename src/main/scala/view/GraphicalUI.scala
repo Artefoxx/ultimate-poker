@@ -6,11 +6,17 @@ import controller.GameController
 import command.{CheckCommand, PlayCommand, FoldCommand}
 import observer.Observer
 import model.{Card, GamePhase}
+import java.awt.Color
 
 class GraphicalUI(controller: GameController) extends MainFrame with Observer:
     
     title = "Ultimate Poker"
-    preferredSize = new Dimension(900, 650)
+    preferredSize = new Dimension(1000, 750)
+
+    private val backgroundColor = new Color(17, 29, 23)
+    private val tableColor = new Color(33, 77, 54)
+    private val textColor = new Color(235, 230, 215)
+    private val goldColor = new Color(200, 170, 110)
 
     private val checkButton = new Button("Check")
     private val statusLabel = new Label("Waiting for action")
@@ -33,34 +39,70 @@ class GraphicalUI(controller: GameController) extends MainFrame with Observer:
     private val undoButton = new Button("Undo")
     private val redoButton = new Button("Redo")
 
-    private val bettingPanel = new BoxPanel(Orientation.Horizontal):
+    private val nextRoundButton = new Button("Next Round")
 
-        contents += balanceLabel
-        contents += Swing.HStrut(20)
-        contents += anteLabel
-        contents += Swing.HStrut(20)
-        contents += blindLabel
-        contents += Swing.HStrut(20)
-        contents += playBetLabel
-        contents += Swing.HStrut(20)
-        contents += foldedLabel
+    private def createCardSection(
+        sectionName: String,
+        cards: Vector[CardView]
+    ): BoxPanel =
 
-        maximumSize = preferredSize
+        val sectionLabel = new Label(sectionName)
+        sectionLabel.foreground = textColor
+
+        val titlePanel = new FlowPanel:
+            opaque = false
+            contents += sectionLabel
+            maximumSize = new Dimension(Int.MaxValue, 30)
+        
+        val cardsPanel = new FlowPanel:
+            opaque = false
+
+            cards.foreach(cardView => contents += cardView)
+
+            maximumSize = new Dimension(Int.MaxValue, 125)
+
+        new BoxPanel(Orientation.Vertical):
+            opaque = false
+
+            contents += Swing.VGlue
+            contents += titlePanel
+            contents += cardsPanel
+            contents += Swing.VGlue
+
+    private val bettingPanel = new FlowPanel:
+        background = backgroundColor
+
+        val labels = Vector(
+            balanceLabel,
+            anteLabel,
+            blindLabel,
+            playBetLabel,
+            foldedLabel,
+            phaseLabel
+        )
+
+        labels.foreach(label =>
+            label.foreground = textColor
+
+            contents += label
+            contents += Swing.HStrut(15)
+        
+        )
+
+        balanceLabel.foreground = goldColor
     
-    private val dealerPanel = new BoxPanel(Orientation.Horizontal):
-        dealerCardViews.foreach(cardView => contents += cardView)
-        maximumSize = preferredSize
+    private val dealerPanel =
+        createCardSection("DEALER", dealerCardViews)
 
-    private val communityPanel = new BoxPanel(Orientation.Horizontal):
-        communityCardViews.foreach(cardView => contents += cardView)
-        maximumSize = preferredSize
+    private val communityPanel =
+        createCardSection("COMMUNITY CARDS", communityCardViews)
 
-    private val playerPanel = new BoxPanel(Orientation.Horizontal):
-        playerCardViews.foreach(cardView => contents += cardView)
-        maximumSize = preferredSize
+    private val playerPanel =
+        createCardSection("PLAYER", playerCardViews)
     
-    private val actionPanel = new BoxPanel(Orientation.Horizontal):
-        maximumSize = new Dimension(Int.MaxValue, 40)
+    private val actionPanel = new FlowPanel:
+
+        background = backgroundColor
 
         contents += checkButton
         contents += play1Button
@@ -70,32 +112,38 @@ class GraphicalUI(controller: GameController) extends MainFrame with Observer:
         contents += foldButton
         contents += undoButton
         contents += redoButton
+        contents += nextRoundButton
 
-        maximumSize = preferredSize
+    private val tablePanel = new GridPanel(3, 1):
 
-    contents = new BoxPanel(Orientation.Vertical):
-        contents += phaseLabel
-        contents += bettingPanel
+        background = tableColor
+        border = Swing.LineBorder(goldColor, 4)
 
-        contents += Swing.VStrut(15)
-
-        contents += new Label("Dealer:")
         contents += dealerPanel
-
-        contents += Swing.VStrut(15)
-
-        contents += new Label("Community cards:")
         contents += communityPanel
-
-        contents += Swing.VStrut(15)
-
-        contents += new Label("Player:")
         contents += playerPanel
 
-        contents += Swing.VStrut(30)
+    contents = new BorderPanel:
 
-        contents += statusLabel
-        contents += actionPanel
+        background = backgroundColor
+        border = Swing.EmptyBorder(15, 15, 15, 15)
+
+        statusLabel.foreground = textColor
+
+        val bottomPanel = new BoxPanel(Orientation.Vertical):
+            background = backgroundColor
+
+            val statusPanel = new FlowPanel:
+                opaque = false
+                contents += statusLabel
+            
+            contents += statusPanel
+            contents += actionPanel
+
+        layout(bettingPanel) = BorderPanel.Position.North
+        layout(tablePanel) = BorderPanel.Position.Center
+        layout(bottomPanel) = BorderPanel.Position.South
+
 
     listenTo(
         checkButton,
@@ -105,7 +153,8 @@ class GraphicalUI(controller: GameController) extends MainFrame with Observer:
         play4Button,
         foldButton,
         undoButton,
-        redoButton
+        redoButton,
+        nextRoundButton
     )
 
     
@@ -133,6 +182,8 @@ class GraphicalUI(controller: GameController) extends MainFrame with Observer:
 
         case ButtonClicked(`redoButton`) =>
             showResult(controller.redo())
+        case ButtonClicked(`nextRoundButton`) =>
+            showResult(controller.nextRound()) 
     }
 
     
@@ -140,6 +191,8 @@ class GraphicalUI(controller: GameController) extends MainFrame with Observer:
         val game = controller.getGameState
 
         phaseLabel.text = s"Phase: ${game.phase}"
+        nextRoundButton.enabled = 
+            game.phase == GamePhase.Showdown
         balanceLabel.text = s"Balance: ${game.betting.playerBalance}"
         anteLabel.text = s"Ante: ${game.betting.ante}"
         blindLabel.text = s"Blind: ${game.betting.blind}"
