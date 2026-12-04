@@ -174,7 +174,7 @@ class TextUISpec extends AnyWordSpec with Matchers:
       output should include("Play Bet: 0")
     }
     "not evaluate the player hand during PreFlop" in {
-      val game = Game.newGame()
+      val game   = Game.newGame()
       val output = captureOutput(game)
 
       output should include("Player hand: Not available yet")
@@ -216,6 +216,38 @@ class TextUISpec extends AnyWordSpec with Matchers:
       )
 
       showdownOutput should include("Player hand: FullHouse")
+    }
+
+    "process redo and next round events" in {
+      val controller = new GameController()
+      val ui         = new TextUI(controller)
+
+      ui.processInput("redo")
+      ui.processInput("next")
+
+      ui.processInput("play 4")
+      val finished = controller.getGameState
+
+      ui.processInput("undo")
+      controller.getGameState.phase shouldBe GamePhase.PreFlop
+
+      ui.processInput("redo")
+      controller.getGameState shouldBe finished
+
+      ui.processInput("next")
+      controller.getGameState.phase shouldBe GamePhase.PreFlop
+    }
+
+    "display the complete round result during Showdown" in {
+      val output = captureOutput(
+        model.RoundTestData.winningGame
+      )
+
+      val result = output.split("--- Round result ---")(1)
+
+      result should include("Player hand: TwoPair")
+      result should include("Dealer hand: OnePair")
+      result should include("Result: PlayerWin")
     }
 
   }

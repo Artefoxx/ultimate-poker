@@ -1,9 +1,8 @@
-
 package view
 
 import scala.swing.*
 import java.awt.{Color, Font}
-import model.Card
+import model.{Card, Rank, Suit}
 
 class CardView extends Label:
 
@@ -19,39 +18,35 @@ class CardView extends Label:
   border = Swing.LineBorder(Color.GRAY, 2)
 
   private def rankSymbol(card: Card): String =
-    card.rank.toString match
-      case "Ace"   => "A"
-      case "King"  => "K"
-      case "Queen" => "Q"
-      case "Jack"  => "J"
-      case "Ten"   => "10"
-      case "Nine"  => "9"
-      case "Eight" => "8"
-      case "Seven" => "7"
-      case "Six"   => "6"
-      case "Five"  => "5"
-      case "Four"  => "4"
-      case "Three" => "3"
-      case "Two"   => "2"
-      case other   => other
+    card.rank match
+      case Rank.Ace   => "A"
+      case Rank.King  => "K"
+      case Rank.Queen => "Q"
+      case Rank.Jack  => "J"
+      case Rank.Ten   => "10"
+      case Rank.Nine  => "9"
+      case Rank.Eight => "8"
+      case Rank.Seven => "7"
+      case Rank.Six   => "6"
+      case Rank.Five  => "5"
+      case Rank.Four  => "4"
+      case Rank.Three => "3"
+      case Rank.Two   => "2"
 
   private def suitSymbol(card: Card): String =
-    card.suit.toString match
-      case "Spades"  => "♠"
-      case "Hearts"  => "♥"
-      case "Diamond" => "♦"
-      case "Clubs"   => "♣"
-      case other     => other
+    card.suit match
+      case Suit.Spades  => "♠"
+      case Suit.Hearts  => "♥"
+      case Suit.Diamond => "♦"
+      case Suit.Clubs   => "♣"
 
   def showCard(card: Card): Unit =
     background = Color.WHITE
 
     val suit = suitSymbol(card)
 
-    if suit == "♥" || suit == "♦" then
-      foreground = new Color(180, 30, 30)
-    else
-      foreground = Color.BLACK
+    if suit == "♥" || suit == "♦" then foreground = new Color(180, 30, 30)
+    else foreground = Color.BLACK
 
     text = s"${rankSymbol(card)} $suit"
 

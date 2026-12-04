@@ -34,16 +34,16 @@ class TextUI(controller: GameController) extends Observer with Publisher:
       case GamePhase.River    => 5
       case GamePhase.Showdown => 5
 
-    val cardsForEvaluation = 
+    val cardsForEvaluation =
       game.playerCards ++ game.communityCards.take(visibleCards)
 
     handAnalysis.evaluate(cardsForEvaluation) match
       case Some(hand) =>
-        println(s"Player hand: ${hand.rank}") 
-      
+        println(s"Player hand: ${hand.rank}")
+
       case None =>
         println("Player hand: Not available yet")
-    
+
     println("\n--- Community cards ---")
     game.communityCards
       .take(visibleCards)
@@ -66,30 +66,28 @@ class TextUI(controller: GameController) extends Observer with Publisher:
 
   override def update(): Unit =
     showGame(controller.getGameState)
-  
 
   def processInput(input: String): Unit =
     publish(InputEntered(input.trim.toLowerCase))
 
-  reactions += {
-    case InputEntered(input) =>
-      input match
-        case "undo" =>
-          printResult(controller.undo())
+  reactions += { case InputEntered(input) =>
+    input match
+      case "undo" =>
+        printResult(controller.undo())
 
-        case "redo" =>
-          printResult(controller.redo())
-        
-        case "next" =>
-          printResult(controller.nextRound())
+      case "redo" =>
+        printResult(controller.redo())
 
-        case value =>
-          CommandParser.parse(value) match
-            case Some(gameCommand) =>
-              printResult(controller.executeCommand(gameCommand))
+      case "next" =>
+        printResult(controller.nextRound())
 
-            case None =>
-              println("Unknown command")
+      case value =>
+        CommandParser.parse(value) match
+          case Some(gameCommand) =>
+            printResult(controller.executeCommand(gameCommand))
+
+          case None =>
+            println("Unknown command")
   }
 
   private def printResult(result: Either[String, Unit]): Unit =
@@ -99,4 +97,3 @@ class TextUI(controller: GameController) extends Observer with Publisher:
 
       case Right(_) =>
         println("Action completed successfully.")
-

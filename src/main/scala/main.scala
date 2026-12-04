@@ -4,14 +4,16 @@ import scala.annotation.tailrec
 
 @main def runPoker(): Unit =
   val controller = new GameController()
-  val textUI = new TextUI(controller)
+  val textUI     = new TextUI(controller)
 
   controller.add(textUI)
   textUI.update()
 
   @tailrec
   def gameLoop(): Unit =
-    println("Enter a command (check / play 1-4 / fold / undo / redo / quit):")
+    println(
+      "Enter a command (check / play 1-4 / fold / undo / redo / next / quit):"
+    )
 
     val input = Option(scala.io.StdIn.readLine())
       .map(_.trim.toLowerCase)

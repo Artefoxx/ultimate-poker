@@ -2,53 +2,53 @@ package model
 
 object RoundSettlement:
 
-    def settle(game: GameState): GameState = 
-        val result = RoundResult.evaluate(game)
-        val betting = game.betting 
+  def settle(game: GameState): GameState =
+    val result  = RoundResult.evaluate(game)
+    val betting = game.betting
 
-        val dealerQualified = 
-            result.dealerHand.rank.ordinal >= HandRank.OnePair.ordinal
+    val dealerQualified =
+      result.dealerHand.rank.ordinal >= HandRank.OnePair.ordinal
 
-        val payout = result.outcome match
-            
-            case RoundOutcome.Folded =>
-                0
+    val payout = result.outcome match
 
-            case RoundOutcome.Tie =>
-                betting.ante + betting.blind + betting.playBet
+      case RoundOutcome.Folded =>
+        0
 
-            case RoundOutcome.DealerWin => 
-                if dealerQualified then 0
-                else betting.ante
+      case RoundOutcome.Tie =>
+        betting.ante + betting.blind + betting.playBet
 
-            case RoundOutcome.PlayerWin =>
-                val antePayout =
-                    if dealerQualified then betting.ante * 2
-                    else betting.ante
+      case RoundOutcome.DealerWin =>
+        if dealerQualified then 0
+        else betting.ante
 
-                val playPayout = betting.playBet * 2
+      case RoundOutcome.PlayerWin =>
+        val antePayout =
+          if dealerQualified then betting.ante * 2
+          else betting.ante
 
-                val blindPayout = betting.blind + blindProfit(result.playerHand, betting.blind)
+        val playPayout = betting.playBet * 2
 
-                antePayout + playPayout + blindPayout
+        val blindPayout =
+          betting.blind + blindProfit(result.playerHand, betting.blind)
 
-        val updatedBetting = betting.copy(
-            playerBalance = betting.playerBalance + payout
-        )        
+        antePayout + playPayout + blindPayout
 
-        game.copy(betting = updatedBetting)
+    val updatedBetting = betting.copy(
+      playerBalance = betting.playerBalance + payout
+    )
 
-    private def blindProfit(hand: HandValue, blind: Int): Int = 
-        hand.rank match
-            
-            case HandRank.StraightFlush =>
-                if hand.kickers.head == 14 then blind * 500
-                else blind * 50
-            
-            case HandRank.FourOfAKind => blind * 10
-            case HandRank.FullHouse => blind * 3
-            case HandRank.Flush => blind * 3 / 2
-            case HandRank.Straight => blind
+    game.copy(betting = updatedBetting)
 
-            case _ => 0
-        
+  private def blindProfit(hand: HandValue, blind: Int): Int =
+    hand.rank match
+
+      case HandRank.StraightFlush =>
+        if hand.kickers.head == 14 then blind * 500
+        else blind * 50
+
+      case HandRank.FourOfAKind => blind * 10
+      case HandRank.FullHouse   => blind * 3
+      case HandRank.Flush       => blind * 3 / 2
+      case HandRank.Straight    => blind
+
+      case _ => 0

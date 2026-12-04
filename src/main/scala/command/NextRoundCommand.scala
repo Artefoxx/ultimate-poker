@@ -1,32 +1,32 @@
 package command
 
-import model.* 
+import model.*
 import factory.GameFactory
 
 case class NextRoundCommand(factory: GameFactory) extends GameCommand:
-    
-    override def execute(game: GameState): GameState = 
 
-        require(
-            game.phase == GamePhase.Showdown,
-            "Current round is not finished"
-        )
+  override def execute(game: GameState): GameState =
 
-        val betting = game.betting
+    require(
+      game.phase == GamePhase.Showdown,
+      "Current round is not finished"
+    )
 
-        val requiredBalance = betting.ante + betting.blind + betting.ante
+    val betting = game.betting
 
-        require(
-            betting.playerBalance >= requiredBalance,
-            "Not enough balance for a new round"
-        )
+    val requiredBalance = betting.ante + betting.blind + betting.ante
 
-        val newGame = factory.newGame()
+    require(
+      betting.playerBalance >= requiredBalance,
+      "Not enough balance for a new round"
+    )
 
-        val newBetting = betting.copy(
-            playerBalance = betting.playerBalance - betting.ante - betting.blind,
-            playBet = 0,
-            folded = false
-        )
+    val newGame = factory.newGame()
 
-        newGame.copy(betting = newBetting)
+    val newBetting = betting.copy(
+      playerBalance = betting.playerBalance - betting.ante - betting.blind,
+      playBet = 0,
+      folded = false
+    )
+
+    newGame.copy(betting = newBetting)
