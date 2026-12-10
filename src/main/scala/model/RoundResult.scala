@@ -1,14 +1,14 @@
 package model
 
-import strategy.SevenCardStrategy
+import model.strategy.SevenCardStrategy
 
-case class RoundResult(
+private[model] case class RoundResult(
     playerHand: HandValue,
     dealerHand: HandValue,
     outcome: RoundOutcome
 )
 
-object RoundResult:
+private[model] object RoundResult:
 
   def evaluate(game: GameState): RoundResult =
 

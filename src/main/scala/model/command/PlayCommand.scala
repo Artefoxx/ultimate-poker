@@ -1,7 +1,7 @@
-package command
+package model.command
 import model.GameState
 
-case class PlayCommand(multiplier: Int) extends GameCommand:
+private[model] case class PlayCommand(multiplier: Int) extends GameCommand:
   override def execute(game: GameState): GameState =
 
     val betting = game.betting

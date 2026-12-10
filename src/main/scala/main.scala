@@ -1,9 +1,12 @@
-import controller.GameController
+import controller.ControllerInterface
 import view.TextUI
 import scala.annotation.tailrec
+import model.ModelInterface
 
 @main def runPoker(): Unit =
-  val controller = new GameController()
+  val model = ModelInterface.create()
+
+  val controller = ControllerInterface.create(model)
   val textUI     = new TextUI(controller)
 
   controller.add(textUI)

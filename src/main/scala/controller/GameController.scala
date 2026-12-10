@@ -1,21 +1,17 @@
 package controller
+
 import observer.{Observer, Observable}
-import validation.BetValidationChain
-import state.PhaseState
-import factory.{GameFactory, StandardGameFactory}
-import model.*
-import scala.util.{Try, Success, Failure}
-import command.{GameCommand, UndoManager, NextRoundCommand}
+import model.{ModelInterface, GameSnapshot, GameAction}
+import scala.util.Try
 
-class GameController(gameFactory: GameFactory = new StandardGameFactory(), config: GameConfig = GameConfig.default)
-    extends Observable:
+private[controller] class GameController(model: ModelInterface)
+    extends Observable with ControllerInterface:
 
-  private var game: GameState          = gameFactory.newGame(config)
-  private var undoManager: UndoManager = UndoManager()
+  private var observers: Vector[Observer] =
+    Vector.empty
 
-  def getGameState: GameState = game
-
-  private var observers: Vector[Observer] = Vector.empty
+  override def getGameSnapshot: GameSnapshot =
+    model.getGameSnapshot
 
   override def add(observer: Observer): Unit =
     observers = observers :+ observer
@@ -24,76 +20,70 @@ class GameController(gameFactory: GameFactory = new StandardGameFactory(), confi
     observers = observers.filterNot(o => o == observer)
 
   override def notifyObservers(): Unit =
-    observers.foreach(o => o.update())
+    observers.foreach(observer => observer.update())
 
-  def executeCommand(command: GameCommand): Either[String, Unit] =
-    BetValidationChain.validator.validate(game, command) match
+  private def handleResult(
+      result: Either[String, Unit]
+  ): Either[String, Unit] =
+
+    result match
+      case Right(_) =>
+        notifyObservers()
+        Right(())
+
       case Left(error) =>
         Left(error)
 
-      case Right(_) =>
-        val previousGame = game
+  override def check(): Either[String, Unit] =
+    handleResult(model.execute(GameAction.Check))
 
-        val result = Try {
-          val currentState = PhaseState.from(game.phase)
-          val updatedGame  = command.execute(game)
+  override def play(multiplier: Int): Either[String, Unit] =
+    handleResult(model.execute(GameAction.Play(multiplier)))
 
-          val nextGame = currentState.afterAction(updatedGame, command)
+  override def fold(): Either[String, Unit] =
+    handleResult(model.execute(GameAction.Fold))
 
-          if nextGame.phase == GamePhase.Showdown then
-            RoundSettlement.settle(nextGame)
-          else nextGame
+  override def canCheck: Boolean =
+    model.canExecute(GameAction.Check)
 
-        }
+  override def canPlay(multiplier: Int): Boolean =
+    model.canExecute(GameAction.Play(multiplier))
 
-        result match
-          case Success(newGame) =>
-            game = newGame
-            undoManager = undoManager.record(command, previousGame)
+  override def canFold: Boolean =
+    model.canExecute(GameAction.Fold)
 
-            notifyObservers()
-            Right(())
+  override def undo(): Either[String, Unit] =
+    handleResult(model.undo())
 
-          case Failure(exception) =>
-            Left(exception.getMessage)
+  override def redo(): Either[String, Unit] =
+    handleResult(model.redo())
 
-  def undo(): Either[String, Unit] =
-    undoManager.undo(game) match
-      case None =>
-        Left("Nothing to undo")
+  override def nextRound(): Either[String, Unit] =
+    handleResult(model.nextRound())
 
-      case Some((restoredGame, updatedManager)) =>
-        game = restoredGame
-        undoManager = updatedManager
+  override def executeInput(input: String): Either[String, Unit] =
 
-        notifyObservers()
-        Right(())
-  def redo(): Either[String, Unit] =
-    undoManager.redo(game) match
-      case None =>
-        Left("Nothing to redo")
+    val normalizedInput = input.trim.toLowerCase
 
-      case Some((restoredGame, updatedManager)) =>
-        game = restoredGame
-        undoManager = updatedManager
+    normalizedInput match
 
-        notifyObservers()
-        Right(())
+      case "check" =>
+        check()
 
-  def nextRound(): Either[String, Unit] =
+      case "fold" =>
+        fold()
 
-    val command      = NextRoundCommand(gameFactory)
-    val previousGame = game
+      case value if value.startsWith("play ") =>
 
-    Try(command.execute(game)) match
+        val multiplier = value.stripPrefix("play ").trim
 
-      case Success(newGame) =>
-        game = newGame
+        Try(multiplier.toInt).toOption match
 
-        undoManager = undoManager.record(command, previousGame)
+          case Some(number) =>
+            play(number)
 
-        notifyObservers()
-        Right(())
+          case None =>
+            Left("Unknown command")
 
-      case Failure(exception) =>
-        Left(exception.getMessage)
+      case _ =>
+        Left("Unknown command")

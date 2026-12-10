@@ -1,9 +1,9 @@
-package command
+package model.command
 
 import model.*
-import factory.GameFactory
+import model.factory.GameFactory
 
-case class NextRoundCommand(factory: GameFactory) extends GameCommand:
+private[model] case class NextRoundCommand(factory: GameFactory) extends GameCommand:
 
   override def execute(game: GameState): GameState =
 

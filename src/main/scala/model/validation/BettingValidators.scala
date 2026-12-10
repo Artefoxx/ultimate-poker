@@ -1,9 +1,9 @@
-package validation
+package model.validation
 
 import model.*
-import command.*
+import model.command.*
 
-class StatusValidator(next: Option[BetValidator]) extends BetValidator(next):
+private[model] class StatusValidator(next: Option[BetValidator]) extends BetValidator(next):
   override protected def check(
       game: GameState,
       command: GameCommand
@@ -15,7 +15,7 @@ class StatusValidator(next: Option[BetValidator]) extends BetValidator(next):
       Left("Game is already finished")
     else Right(())
 
-class ActionValidator(next: Option[BetValidator]) extends BetValidator(next):
+private[model] class ActionValidator(next: Option[BetValidator]) extends BetValidator(next):
   override protected def check(
       game: GameState,
       command: GameCommand
@@ -45,7 +45,7 @@ class ActionValidator(next: Option[BetValidator]) extends BetValidator(next):
       case _ =>
         Left("Action is not allowed in this phase")
 
-class BalanceValidator(next: Option[BetValidator]) extends BetValidator(next):
+private[model] class BalanceValidator(next: Option[BetValidator]) extends BetValidator(next):
   override protected def check(
       game: GameState,
       command: GameCommand

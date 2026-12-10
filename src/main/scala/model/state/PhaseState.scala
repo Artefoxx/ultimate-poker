@@ -1,15 +1,15 @@
-package state
+package model.state
 
 import model.*
-import command.GameCommand
+import model.command.GameCommand
 
-trait PhaseState:
+private[model] trait PhaseState:
   def afterAction(
       game: GameState,
       command: GameCommand
   ): GameState
 
-object PhaseState:
+private[model] object PhaseState:
   def from(phase: GamePhase): PhaseState =
     phase match
       case GamePhase.PreFlop  => PreFlopState

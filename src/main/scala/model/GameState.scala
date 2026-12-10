@@ -1,6 +1,6 @@
 package model
 
-case class GameState(
+private[model] case class GameState(
     playerCards: Vector[Card],
     dealerCards: Vector[Card],
     communityCards: Vector[Card],

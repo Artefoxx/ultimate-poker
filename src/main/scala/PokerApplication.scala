@@ -1,5 +1,5 @@
-import controller.GameController
-import model.GameConfig
+import controller.ControllerInterface
+import model.{GameConfig, ModelInterface}
 import view.{MainMenu, TextUI, GraphicalUI}
 import scala.io.StdIn
 import scala.annotation.tailrec
@@ -19,7 +19,9 @@ import javax.swing.SwingUtilities
 
   def openGame(config: GameConfig): Unit =
 
-    val controller = new GameController(config = config)
+    val model = ModelInterface.create(config) 
+    
+    val controller = ControllerInterface.create(model)
 
     val textUI = new TextUI(controller)
 

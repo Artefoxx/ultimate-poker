@@ -2,17 +2,13 @@ package view
 
 import scala.swing.*
 import scala.swing.event.ButtonClicked
-import controller.GameController
-import command.{CheckCommand, PlayCommand, FoldCommand}
+import controller.ControllerInterface
 import observer.Observer
-import model.{Card, GamePhase}
 import java.awt.Color
-import model.{Card, GamePhase, RoundResult, RoundOutcome}
-import strategy.{HandAnalysis, FiveCardStrategy, SevenCardStrategy}
-import validation.BetValidationChain
 import javax.swing.border.Border
+import model.{Card, GamePhase, RoundOutcome}
 
-class GraphicalUI(controller: GameController, onBackToMenu: () => Unit = () => ()) extends MainFrame with Observer:
+class GraphicalUI(controller: ControllerInterface, onBackToMenu: () => Unit = () => ()) extends MainFrame with Observer:
 
   title = "Ultimate Poker"
   preferredSize = new Dimension(1000, 750)
@@ -21,11 +17,6 @@ class GraphicalUI(controller: GameController, onBackToMenu: () => Unit = () => (
   private val tableColor      = new Color(33, 77, 54)
   private val textColor       = new Color(235, 230, 215)
   private val goldColor       = new Color(200, 170, 110)
-
-  private val handAnalysis = new HandAnalysis(
-    FiveCardStrategy,
-    SevenCardStrategy
-  )
 
   private val dealerHandLabel  = new Label("DEALER")
   private val playerHandLabel  = new Label("PLAYER")
@@ -188,22 +179,22 @@ class GraphicalUI(controller: GameController, onBackToMenu: () => Unit = () => (
 
   reactions += {
     case ButtonClicked(`checkButton`) =>
-      showResult(controller.executeCommand(CheckCommand))
+      showResult(controller.check())
 
     case ButtonClicked(`play1Button`) =>
-      showResult(controller.executeCommand(PlayCommand(1)))
+      showResult(controller.play(1))
 
     case ButtonClicked(`play2Button`) =>
-      showResult(controller.executeCommand(PlayCommand(2)))
+      showResult(controller.play(2))
 
     case ButtonClicked(`play3Button`) =>
-      showResult(controller.executeCommand(PlayCommand(3)))
+      showResult(controller.play(3))
 
     case ButtonClicked(`play4Button`) =>
-      showResult(controller.executeCommand(PlayCommand(4)))
+      showResult(controller.play(4))
 
     case ButtonClicked(`foldButton`) =>
-      showResult(controller.executeCommand(FoldCommand))
+      showResult(controller.fold())
     
     case ButtonClicked(`undoButton`) =>
       showResult(controller.undo())
@@ -233,73 +224,61 @@ class GraphicalUI(controller: GameController, onBackToMenu: () => Unit = () => (
 
     roundResultLabel.foreground = goldColor
 
-    val game = controller.getGameState
+    val game = controller.getGameSnapshot
 
-    val validator = BetValidationChain.validator
+    checkButton.enabled = controller.canCheck
+    foldButton.enabled = controller.canFold
 
-    checkButton.enabled = validator.validate(game, CheckCommand).isRight
-    foldButton.enabled = validator.validate(game, FoldCommand).isRight
-
-    play1Button.enabled = validator.validate(game, PlayCommand(1)).isRight
-    play2Button.enabled = validator.validate(game, PlayCommand(2)).isRight
-    play3Button.enabled = validator.validate(game, PlayCommand(3)).isRight
-    play4Button.enabled = validator.validate(game, PlayCommand(4)).isRight
+    play1Button.enabled = controller.canPlay(1)
+    play2Button.enabled = controller.canPlay(2)
+    play3Button.enabled = controller.canPlay(3)
+    play4Button.enabled = controller.canPlay(4)
 
     phaseLabel.text = s"Phase: ${game.phase}"
 
-    nextRoundButton.enabled = game.phase == GamePhase.Showdown &&
-      game.betting.canStartNextRound
+    nextRoundButton.enabled = game.canStartNextRound
 
-    balanceLabel.text = s"Balance: ${game.betting.playerBalance}"
-    anteLabel.text = s"Ante: ${game.betting.ante}"
-    blindLabel.text = s"Blind: ${game.betting.blind}"
-    playBetLabel.text = s"Play Bet: ${game.betting.playBet}"
-    foldedLabel.text = s"Folded: ${game.betting.folded}"
+    balanceLabel.text = s"Balance: ${game.playerBalance}"
+    anteLabel.text = s"Ante: ${game.ante}"
+    blindLabel.text = s"Blind: ${game.blind}"
+    playBetLabel.text = s"Play Bet: ${game.playBet}"
+    foldedLabel.text = s"Folded: ${game.folded}"
 
     updateCards(playerCardViews, game.playerCards)
+    updateCards(communityCardViews, game.communityCards)
 
-    val visibleCards = game.phase match
-      case GamePhase.PreFlop  => 0
-      case GamePhase.Flop     => 3
-      case GamePhase.River    => 5
-      case GamePhase.Showdown => 5
+    playerHandLabel.text = game.playerHand match
+      case Some(rank) => s"PLAYER: $rank"
+      case None       => "PLAYER"
 
-    updateCards(communityCardViews, game.communityCards.take(visibleCards))
+    dealerHandLabel.text = game.dealerHand match
+      case Some(rank) => s"DEALER: $rank"
+      case None       => "DEALER"
 
     if game.phase == GamePhase.Showdown then
+
       updateCards(dealerCardViews, game.dealerCards)
 
-      val result = RoundResult.evaluate(game)
+      roundResultLabel.text = game.outcome match
+        case Some(RoundOutcome.PlayerWin) => "PLAYER WINS"
+        case Some(RoundOutcome.DealerWin) => "DEALER WINS"
+        case Some(RoundOutcome.Tie)       => "TIE"
+        case Some(RoundOutcome.Folded)    => "PLAYER FOLDED"
+        case None                        => ""
 
-      dealerHandLabel.text = s"DEALER: ${result.dealerHand.rank}"
-      playerHandLabel.text = s"PLAYER: ${result.playerHand.rank}"
+      if !game.canStartNextRound then
 
-      roundResultLabel.text = result.outcome match
-        case RoundOutcome.PlayerWin => "PLAYER WINS"
-        case RoundOutcome.DealerWin => "DEALER WINS"
-        case RoundOutcome.Tie       => "TIE"
-        case RoundOutcome.Folded    => "PLAYER FOLDED"
-      
-      if !game.betting.canStartNextRound then 
         roundResultLabel.text =
           roundResultLabel.text + " -- GAME OVER"
-        
+
         roundResultLabel.foreground =
           new Color(255, 100, 100)
-      else
-        roundResultLabel.foreground = goldColor
+
     else
+
       dealerCardViews.foreach(cardView => cardView.showBack())
 
-      dealerHandLabel.text = "DEALER"
       roundResultLabel.text = ""
-
-      val visiblePlayerCards =
-        game.playerCards ++ game.communityCards.take(visibleCards)
-
-      playerHandLabel.text = handAnalysis.evaluate(visiblePlayerCards) match
-        case Some(hand) => s"PLAYER: ${hand.rank}"
-        case None       => "PLAYER"
 
   controller.add(this)
   update()

@@ -1,8 +1,8 @@
-package factory
+package model.factory
 
 import model.{Card, GameState, GamePhase, GameConfig, BettingState}
 
-abstract class GameFactory:
+private[model] abstract class GameFactory:
 
   protected def createDeck(): Vector[Card]
 

@@ -1,6 +1,6 @@
 package model
 
-object HandEvaluator:
+private[model] object HandEvaluator:
 
   def evaluate(cards: Vector[Card]): HandRank =
     require(cards.size == 5, "Exactly 5 cards required")

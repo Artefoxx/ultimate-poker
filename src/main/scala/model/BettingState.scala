@@ -1,6 +1,6 @@
 package model
 
-case class BettingState(
+private[model] case class BettingState(
     playerBalance: Int,
     ante: Int,
     blind: Int,
@@ -10,7 +10,7 @@ case class BettingState(
   def canStartNextRound: Boolean =
     playerBalance.toLong >= ante.toLong * 2 + blind
 
-object BettingState:
+private[model] object BettingState:
 
   def initial: BettingState =
     initial(GameConfig.default)

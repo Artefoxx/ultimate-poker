@@ -1,8 +1,8 @@
-package command
+package model.command
 
 import model.GameState
 
-case class UndoManager(
+private[model] case class UndoManager(
     history: List[(GameCommand, GameState)] = Nil,
     redoHistory: List[(GameCommand, GameState)] = Nil
 ):

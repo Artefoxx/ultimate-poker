@@ -1,9 +1,9 @@
-package state
+package model.state
 
 import model.*
-import command.*
+import model.command.*
 
-case object PreFlopState extends PhaseState:
+private[model] case object PreFlopState extends PhaseState:
   override def afterAction(
       game: GameState,
       command: GameCommand
@@ -20,7 +20,7 @@ case object PreFlopState extends PhaseState:
           "Invalid action during PreFlop"
         )
 
-case object FlopState extends PhaseState:
+private[model] case object FlopState extends PhaseState:
   override def afterAction(
       game: GameState,
       command: GameCommand
@@ -37,7 +37,7 @@ case object FlopState extends PhaseState:
           "Invalid action during Flop"
         )
 
-case object RiverState extends PhaseState:
+private[model] case object RiverState extends PhaseState:
 
   override def afterAction(
       game: GameState,
@@ -52,7 +52,7 @@ case object RiverState extends PhaseState:
           "Invalid action during River"
         )
 
-case object ShowdownState extends PhaseState:
+private[model] case object ShowdownState extends PhaseState:
 
   override def afterAction(
       game: GameState,

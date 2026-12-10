@@ -1,8 +1,8 @@
-package strategy
+package model.strategy
 
 import model.{Card, HandValue}
 
-class HandAnalysis(
+private[model] class HandAnalysis(
     fiveCardStrategy: HandEvaluationStrategy,
     sevenCardStrategy: HandEvaluationStrategy
 ):

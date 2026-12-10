@@ -1,9 +1,9 @@
-package validation
+package model.validation
 
 import model.GameState
-import command.GameCommand
+import model.command.GameCommand
 
-abstract class BetValidator(
+private[model] abstract class BetValidator(
     val next: Option[BetValidator]
 ):
   protected def check(

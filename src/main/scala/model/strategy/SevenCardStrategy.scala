@@ -1,8 +1,8 @@
-package strategy
+package model.strategy
 
 import model.{Card, HandValue, HandEvaluator}
 
-object SevenCardStrategy extends HandEvaluationStrategy:
+private[model] object SevenCardStrategy extends HandEvaluationStrategy:
     override def evaluate(cards: Vector[Card]): HandValue = 
         require(cards.size == 7, "Exactly 7 cards required")
 

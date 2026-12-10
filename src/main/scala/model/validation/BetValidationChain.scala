@@ -1,6 +1,6 @@
-package validation
+package model.validation
 
-object BetValidationChain:
+private[model] object BetValidationChain:
 
   val validator: BetValidator =
     new StatusValidator(

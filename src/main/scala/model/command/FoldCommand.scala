@@ -1,8 +1,8 @@
-package command
+package model.command
 
 import model.GameState
 
-case object FoldCommand extends GameCommand:
+private[model] case object FoldCommand extends GameCommand:
 
   override def execute(game: GameState): GameState =
     val updatedBetting = game.betting.copy(

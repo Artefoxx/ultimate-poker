@@ -1,6 +1,6 @@
 package model
 
-object RoundSettlement:
+private[model] object RoundSettlement:
 
   def settle(game: GameState): GameState =
     val result  = RoundResult.evaluate(game)

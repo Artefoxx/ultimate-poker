@@ -1,8 +1,8 @@
-package command
+package model.command
 
 import scala.util.Try
 
-object CommandParser:
+private[model] object CommandParser:
   def parse(input: String): Option[GameCommand] =
     val normalizedInput = input.trim.toLowerCase
 
