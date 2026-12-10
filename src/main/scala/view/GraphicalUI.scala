@@ -52,6 +52,9 @@ class GraphicalUI(controller: GameController) extends MainFrame with Observer:
 
   private val foldButton = new Button("Fold")
 
+  private val undoButton = new Button("Undo")
+  private val redoButton = new Button("Redo")
+
   private val nextRoundButton = new Button("Next Round")
 
   private def createCardSection(
@@ -121,6 +124,8 @@ class GraphicalUI(controller: GameController) extends MainFrame with Observer:
     contents += play3Button
     contents += play4Button
     contents += foldButton
+    contents += undoButton
+    contents += redoButton
     contents += nextRoundButton
 
   private val tablePanel = new GridPanel(3, 1):
@@ -164,6 +169,8 @@ class GraphicalUI(controller: GameController) extends MainFrame with Observer:
     play3Button,
     play4Button,
     foldButton,
+    undoButton,
+    redoButton,
     nextRoundButton
   )
 
@@ -185,6 +192,12 @@ class GraphicalUI(controller: GameController) extends MainFrame with Observer:
 
     case ButtonClicked(`foldButton`) =>
       showResult(controller.executeCommand(FoldCommand))
+    
+    case ButtonClicked(`undoButton`) =>
+      showResult(controller.undo())
+
+    case ButtonClicked(`redoButton`) =>
+      showResult(controller.redo())
 
     case ButtonClicked(`nextRoundButton`) =>
       showResult(controller.nextRound())
