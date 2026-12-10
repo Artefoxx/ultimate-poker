@@ -1,33 +1,72 @@
 import controller.GameController
-import view.{TextUI, GraphicalUI}
+import model.GameConfig
+import view.{MainMenu, TextUI, GraphicalUI}
 import scala.io.StdIn
+import scala.annotation.tailrec
 import javax.swing.SwingUtilities
 
 @main def runPokerWithGui(): Unit =
 
-  val controller = new GameController()
-  val textUI     = new TextUI(controller)
+  var activeTextUI: Option[TextUI] = None
 
-  SwingUtilities.invokeAndWait { () =>
+  def openMenu(): Unit =
+
+    val menu = new MainMenu(config =>
+      openGame(config)
+    )
+
+    menu.open()
+
+  def openGame(config: GameConfig): Unit =
+
+    val controller = new GameController(config = config)
+
+    val textUI = new TextUI(controller)
+
+    activeTextUI = Some(textUI)
+
     controller.add(textUI)
     textUI.update()
 
-    val graphicalUI = new GraphicalUI(controller)
-    graphicalUI.open()
-  }
+    val graphicalUI = new GraphicalUI(
+      controller,
+      () =>
+        controller.remove(textUI)
+        activeTextUI = None
+        openMenu()
+    )
 
+    graphicalUI.open()
+
+  SwingUtilities.invokeAndWait(() => openMenu())
+
+  @tailrec
   def gameLoop(): Unit =
+
     println(
       "Enter a command (check / play 1-4 / fold / undo / redo / next / quit):"
     )
 
     Option(StdIn.readLine()) match
-      case Some(input) if input.trim.toLowerCase != "quit" =>
-        SwingUtilities.invokeAndWait(() => textUI.processInput(input))
+
+      case Some(input) if input.trim.toLowerCase == "quit" =>
+        sys.exit(0)
+
+      case Some(input) =>
+
+        SwingUtilities.invokeAndWait { () =>
+
+          activeTextUI match
+
+            case Some(textUI) =>
+              textUI.processInput(input)
+
+            case None =>
+              println("Start a game in the main menu first.")
+        }
 
         gameLoop()
 
-      case _ => ()
+      case None => ()
 
   gameLoop()
-  sys.exit(0)

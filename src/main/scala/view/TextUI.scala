@@ -62,6 +62,10 @@ class TextUI(controller: GameController) extends Observer with Publisher:
       println(s"Dealer hand: ${result.dealerHand.rank}")
       println(s"Result: ${result.outcome}")
 
+      if !game.betting.canStartNextRound then
+        println("GAME OVER")
+        println("Not enough chips for the next round.")
+
     println("==================================\n")
 
   override def update(): Unit =

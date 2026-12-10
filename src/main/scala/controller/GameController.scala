@@ -7,10 +7,10 @@ import model.*
 import scala.util.{Try, Success, Failure}
 import command.{GameCommand, UndoManager, NextRoundCommand}
 
-class GameController(gameFactory: GameFactory = new StandardGameFactory())
+class GameController(gameFactory: GameFactory = new StandardGameFactory(), config: GameConfig = GameConfig.default)
     extends Observable:
 
-  private var game: GameState          = gameFactory.newGame()
+  private var game: GameState          = gameFactory.newGame(config)
   private var undoManager: UndoManager = UndoManager()
 
   def getGameState: GameState = game

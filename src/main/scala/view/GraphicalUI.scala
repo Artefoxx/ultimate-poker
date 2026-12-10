@@ -10,8 +10,9 @@ import java.awt.Color
 import model.{Card, GamePhase, RoundResult, RoundOutcome}
 import strategy.{HandAnalysis, FiveCardStrategy, SevenCardStrategy}
 import validation.BetValidationChain
+import javax.swing.border.Border
 
-class GraphicalUI(controller: GameController) extends MainFrame with Observer:
+class GraphicalUI(controller: GameController, onBackToMenu: () => Unit = () => ()) extends MainFrame with Observer:
 
   title = "Ultimate Poker"
   preferredSize = new Dimension(1000, 750)
@@ -57,6 +58,8 @@ class GraphicalUI(controller: GameController) extends MainFrame with Observer:
 
   private val nextRoundButton = new Button("Next Round")
 
+  private val menuButton = new Button("<- Main Menu")
+
   private def createCardSection(
       sectionLabel: Label,
       cards: Vector[CardView]
@@ -84,8 +87,9 @@ class GraphicalUI(controller: GameController) extends MainFrame with Observer:
       contents += cardsPanel
       contents += Swing.VGlue
 
-  private val bettingPanel = new FlowPanel:
+  private val bettingPanel = new GridPanel(1, 6):
     background = backgroundColor
+    hGap = 10
 
     val labels = Vector(
       balanceLabel,
@@ -100,10 +104,16 @@ class GraphicalUI(controller: GameController) extends MainFrame with Observer:
       label.foreground = textColor
 
       contents += label
-      contents += Swing.HStrut(15)
     )
 
     balanceLabel.foreground = goldColor
+  
+  private val topPanel = new BorderPanel:
+    background = backgroundColor
+
+    layout(menuButton) = BorderPanel.Position.West
+    layout(bettingPanel) = BorderPanel.Position.Center
+
 
   private val dealerPanel =
     createCardSection(dealerHandLabel, dealerCardViews)
@@ -127,6 +137,7 @@ class GraphicalUI(controller: GameController) extends MainFrame with Observer:
     contents += undoButton
     contents += redoButton
     contents += nextRoundButton
+    
 
   private val tablePanel = new GridPanel(3, 1):
 
@@ -158,9 +169,9 @@ class GraphicalUI(controller: GameController) extends MainFrame with Observer:
       contents += statusPanel
       contents += actionPanel
 
-    layout(bettingPanel) = BorderPanel.Position.North
     layout(tablePanel) = BorderPanel.Position.Center
     layout(bottomPanel) = BorderPanel.Position.South
+    layout(topPanel) = BorderPanel.Position.North
 
   listenTo(
     checkButton,
@@ -171,7 +182,8 @@ class GraphicalUI(controller: GameController) extends MainFrame with Observer:
     foldButton,
     undoButton,
     redoButton,
-    nextRoundButton
+    nextRoundButton,
+    menuButton
   )
 
   reactions += {
@@ -201,9 +213,26 @@ class GraphicalUI(controller: GameController) extends MainFrame with Observer:
 
     case ButtonClicked(`nextRoundButton`) =>
       showResult(controller.nextRound())
+
+    case ButtonClicked(`menuButton`) =>
+
+      val answer = Dialog.showConfirmation(
+        parent = this, 
+        message = "Your current game will be lost. Return to main menu?",
+        title = "Return to Main Menu",
+        optionType = Dialog.Options.YesNo
+      ) 
+
+      if answer == Dialog.Result.Yes then
+        controller.remove(this)
+        onBackToMenu()
+        peer.dispose()
   }
 
   override def update(): Unit =
+
+    roundResultLabel.foreground = goldColor
+
     val game = controller.getGameState
 
     val validator = BetValidationChain.validator
@@ -219,8 +248,7 @@ class GraphicalUI(controller: GameController) extends MainFrame with Observer:
     phaseLabel.text = s"Phase: ${game.phase}"
 
     nextRoundButton.enabled = game.phase == GamePhase.Showdown &&
-      game.betting.playerBalance >=
-      game.betting.ante * 2 + game.betting.blind
+      game.betting.canStartNextRound
 
     balanceLabel.text = s"Balance: ${game.betting.playerBalance}"
     anteLabel.text = s"Ante: ${game.betting.ante}"
@@ -247,10 +275,19 @@ class GraphicalUI(controller: GameController) extends MainFrame with Observer:
       playerHandLabel.text = s"PLAYER: ${result.playerHand.rank}"
 
       roundResultLabel.text = result.outcome match
-        case RoundOutcome.PlayerWin => "PLAYER WINS!"
-        case RoundOutcome.DealerWin => "DEALER WINS!"
-        case RoundOutcome.Tie       => "TIE!"
+        case RoundOutcome.PlayerWin => "PLAYER WINS"
+        case RoundOutcome.DealerWin => "DEALER WINS"
+        case RoundOutcome.Tie       => "TIE"
         case RoundOutcome.Folded    => "PLAYER FOLDED"
+      
+      if !game.betting.canStartNextRound then 
+        roundResultLabel.text =
+          roundResultLabel.text + " -- GAME OVER"
+        
+        roundResultLabel.foreground =
+          new Color(255, 100, 100)
+      else
+        roundResultLabel.foreground = goldColor
     else
       dealerCardViews.foreach(cardView => cardView.showBack())
 

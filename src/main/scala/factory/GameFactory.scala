@@ -1,20 +1,25 @@
 package factory
 
-import model.{Card, GameState, GamePhase}
+import model.{Card, GameState, GamePhase, GameConfig, BettingState}
 
 abstract class GameFactory:
-    protected def createDeck(): Vector[Card]
 
-    def newGame(): GameState = 
-        val deck = createDeck()
+  protected def createDeck(): Vector[Card]
 
-        val playerCards = deck.take(2)
-        val dealerCards = deck.slice(2, 4)
-        val communityCards = deck.slice(4, 9)
+  def newGame(): GameState =
+    newGame(GameConfig.default)
 
-        GameState(
-            playerCards, 
-            dealerCards,
-            communityCards,
-            GamePhase.PreFlop
-        )
+  def newGame(config: GameConfig): GameState =
+    val deck = createDeck()
+
+    val playerCards = deck.take(2)
+    val dealerCards = deck.slice(2, 4)
+    val communityCards = deck.slice(4, 9)
+
+    GameState(
+      playerCards,
+      dealerCards,
+      communityCards,
+      GamePhase.PreFlop,
+      BettingState.initial(config)
+    )
