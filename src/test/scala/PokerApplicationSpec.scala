@@ -24,7 +24,11 @@ class PokerApplicationSpec extends AnyWordSpec with Matchers:
     (paths :+ System.getProperty("java.class.path")).distinct
       .mkString(File.pathSeparator)
 
-  private def run(commands: String): String =
+  private def run(
+      commands: String,
+      quickStart: Boolean = false,
+      entryPoint: String = "runPokerWithGui"
+  ): String =
     val input  = Files.createTempFile("poker-input", ".txt")
     val output = Files.createTempFile("poker-output", ".txt")
 
@@ -39,13 +43,15 @@ class PokerApplicationSpec extends AnyWordSpec with Matchers:
         )
         .toString
 
-      val process = new ProcessBuilder(
-        java,
-        "-cp",
-        classpath,
-        "runPokerWithGui"
-      )
-        .redirectInput(input.toFile)
+      val args = Vector(java, "-cp", classpath, entryPoint) ++
+        (if quickStart then Vector("--quick-start") else Vector.empty[String])
+
+      val process = new ProcessBuilder(args*)
+        .redirectInput(
+          if entryPoint == "PokerMenuLifecycleProbe" then
+            ProcessBuilder.Redirect.PIPE
+          else ProcessBuilder.Redirect.from(input.toFile)
+        )
         .redirectOutput(output.toFile)
         .redirectErrorStream(true)
         .start()
@@ -70,12 +76,13 @@ class PokerApplicationSpec extends AnyWordSpec with Matchers:
     "start and quit the application" in {
       val output = run("quit\n")
 
-      output should include("Phase: PreFlop")
+      output should include("Enter a command")
     }
 
     "process commands while GUI is running" in {
-      val output = run("check\ncheck\nquit\n")
+      val output = run("check\ncheck\nquit\n", quickStart = true)
 
+      output should include("Phase: PreFlop")
       output should include("Phase: Flop")
       output should include("Phase: River")
     }
@@ -83,12 +90,30 @@ class PokerApplicationSpec extends AnyWordSpec with Matchers:
     "terminate when input reaches EOF" in {
       val output = run("")
 
-      output should include("Phase: PreFlop")
+      output should include("Enter a command")
     }
 
     "support case insensitive quit" in {
       val output = run(" QUIT \n")
 
+      output should include("Enter a command")
+    }
+
+    "reject commands before a game has started" in {
+      val output = run("check\\nquit\\n".replace("\\n", "\n"))
+
+      output should include(
+        "Start a game in the main menu first."
+      )
+    }
+
+    "start return to menu and exit through GUI" in {
+      val output = run(
+        "",
+        entryPoint = "PokerMenuLifecycleProbe"
+      )
+
       output should include("Phase: PreFlop")
+      output should include("Menu lifecycle completed")
     }
   }

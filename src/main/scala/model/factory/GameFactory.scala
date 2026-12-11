@@ -2,7 +2,7 @@ package model.factory
 
 import model.{Card, GameState, GamePhase, GameConfig, BettingState}
 
-private[model] abstract class GameFactory:
+abstract private[model] class GameFactory:
 
   protected def createDeck(): Vector[Card]
 
@@ -12,8 +12,8 @@ private[model] abstract class GameFactory:
   def newGame(config: GameConfig): GameState =
     val deck = createDeck()
 
-    val playerCards = deck.take(2)
-    val dealerCards = deck.slice(2, 4)
+    val playerCards    = deck.take(2)
+    val dealerCards    = deck.slice(2, 4)
     val communityCards = deck.slice(4, 9)
 
     GameState(

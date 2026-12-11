@@ -8,7 +8,12 @@ import java.awt.Color
 import javax.swing.border.Border
 import model.{Card, GamePhase, RoundOutcome}
 
-class GraphicalUI(controller: ControllerInterface, onBackToMenu: () => Unit = () => ()) extends MainFrame with Observer:
+private[view] class GraphicalUI(
+    controller: ControllerInterface,
+    onBackToMenu: () => Unit = () => ()
+) extends MainFrame
+    with ViewInterface
+    with WindowViewInterface:
 
   title = "Ultimate Poker"
   preferredSize = new Dimension(1000, 750)
@@ -98,13 +103,12 @@ class GraphicalUI(controller: ControllerInterface, onBackToMenu: () => Unit = ()
     )
 
     balanceLabel.foreground = goldColor
-  
+
   private val topPanel = new BorderPanel:
     background = backgroundColor
 
     layout(menuButton) = BorderPanel.Position.West
     layout(bettingPanel) = BorderPanel.Position.Center
-
 
   private val dealerPanel =
     createCardSection(dealerHandLabel, dealerCardViews)
@@ -128,7 +132,6 @@ class GraphicalUI(controller: ControllerInterface, onBackToMenu: () => Unit = ()
     contents += undoButton
     contents += redoButton
     contents += nextRoundButton
-    
 
   private val tablePanel = new GridPanel(3, 1):
 
@@ -195,7 +198,7 @@ class GraphicalUI(controller: ControllerInterface, onBackToMenu: () => Unit = ()
 
     case ButtonClicked(`foldButton`) =>
       showResult(controller.fold())
-    
+
     case ButtonClicked(`undoButton`) =>
       showResult(controller.undo())
 
@@ -208,11 +211,11 @@ class GraphicalUI(controller: ControllerInterface, onBackToMenu: () => Unit = ()
     case ButtonClicked(`menuButton`) =>
 
       val answer = Dialog.showConfirmation(
-        parent = this, 
+        parent = this,
         message = "Your current game will be lost. Return to main menu?",
         title = "Return to Main Menu",
         optionType = Dialog.Options.YesNo
-      ) 
+      )
 
       if answer == Dialog.Result.Yes then
         controller.remove(this)
@@ -264,15 +267,13 @@ class GraphicalUI(controller: ControllerInterface, onBackToMenu: () => Unit = ()
         case Some(RoundOutcome.DealerWin) => "DEALER WINS"
         case Some(RoundOutcome.Tie)       => "TIE"
         case Some(RoundOutcome.Folded)    => "PLAYER FOLDED"
-        case None                        => ""
+        case None                         => ""
 
       if !game.canStartNextRound then
 
-        roundResultLabel.text =
-          roundResultLabel.text + " -- GAME OVER"
+        roundResultLabel.text = roundResultLabel.text + " -- GAME OVER"
 
-        roundResultLabel.foreground =
-          new Color(255, 100, 100)
+        roundResultLabel.foreground = new Color(255, 100, 100)
 
     else
 

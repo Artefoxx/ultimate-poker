@@ -3,7 +3,8 @@ package model.validation
 import model.*
 import model.command.*
 
-private[model] class StatusValidator(next: Option[BetValidator]) extends BetValidator(next):
+private[model] class StatusValidator(next: Option[BetValidator])
+    extends BetValidator(next):
   override protected def check(
       game: GameState,
       command: GameCommand
@@ -15,7 +16,8 @@ private[model] class StatusValidator(next: Option[BetValidator]) extends BetVali
       Left("Game is already finished")
     else Right(())
 
-private[model] class ActionValidator(next: Option[BetValidator]) extends BetValidator(next):
+private[model] class ActionValidator(next: Option[BetValidator])
+    extends BetValidator(next):
   override protected def check(
       game: GameState,
       command: GameCommand
@@ -45,7 +47,8 @@ private[model] class ActionValidator(next: Option[BetValidator]) extends BetVali
       case _ =>
         Left("Action is not allowed in this phase")
 
-private[model] class BalanceValidator(next: Option[BetValidator]) extends BetValidator(next):
+private[model] class BalanceValidator(next: Option[BetValidator])
+    extends BetValidator(next):
   override protected def check(
       game: GameState,
       command: GameCommand

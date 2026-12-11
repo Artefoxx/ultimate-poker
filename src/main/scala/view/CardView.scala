@@ -4,7 +4,7 @@ import scala.swing.*
 import java.awt.{Color, Font}
 import model.{Card, Rank, Suit}
 
-class CardView extends Label:
+private[view] class CardView extends Label:
 
   preferredSize = new Dimension(80, 110)
   minimumSize = preferredSize

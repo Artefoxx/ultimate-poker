@@ -1,6 +1,6 @@
 package view
 
-object GameRules:
+private[view] object GameRules:
 
   val english: String =
     """ULTIMATE POKER - RULES
@@ -132,7 +132,6 @@ object GameRules:
       |Undo restores a previous game state.
       |Redo restores an undone game state.
       |""".stripMargin
-
 
   val german: String =
     """ULTIMATE POKER - SPIELREGELN

@@ -5,7 +5,8 @@ import model.{ModelInterface, GameSnapshot, GameAction}
 import scala.util.Try
 
 private[controller] class GameController(model: ModelInterface)
-    extends Observable with ControllerInterface:
+    extends Observable
+    with ControllerInterface:
 
   private var observers: Vector[Observer] =
     Vector.empty

@@ -1,36 +1,34 @@
 import controller.ControllerInterface
 import model.{GameConfig, ModelInterface}
-import view.{MainMenu, TextUI, GraphicalUI}
+import view.{ViewInterface, TextViewInterface}
 import scala.io.StdIn
 import scala.annotation.tailrec
 import javax.swing.SwingUtilities
 
-@main def runPokerWithGui(): Unit =
+@main def runPokerWithGui(args: String*): Unit =
 
-  var activeTextUI: Option[TextUI] = None
+  var activeTextUI: Option[TextViewInterface] = None
 
   def openMenu(): Unit =
 
-    val menu = new MainMenu(config =>
-      openGame(config)
-    )
+    val menu = ViewInterface.createMenu(config => openGame(config))
 
     menu.open()
 
   def openGame(config: GameConfig): Unit =
 
-    val model = ModelInterface.create(config) 
-    
+    val model = ModelInterface.create(config)
+
     val controller = ControllerInterface.create(model)
 
-    val textUI = new TextUI(controller)
+    val textUI = ViewInterface.createText(controller)
 
     activeTextUI = Some(textUI)
 
     controller.add(textUI)
     textUI.update()
 
-    val graphicalUI = new GraphicalUI(
+    val graphicalUI = ViewInterface.createGraphical(
       controller,
       () =>
         controller.remove(textUI)
@@ -40,7 +38,10 @@ import javax.swing.SwingUtilities
 
     graphicalUI.open()
 
-  SwingUtilities.invokeAndWait(() => openMenu())
+  SwingUtilities.invokeAndWait { () =>
+    if args.contains("--quick-start") then openGame(GameConfig.default)
+    else openMenu()
+  }
 
   @tailrec
   def gameLoop(): Unit =
@@ -57,7 +58,6 @@ import javax.swing.SwingUtilities
       case Some(input) =>
 
         SwingUtilities.invokeAndWait { () =>
-
           activeTextUI match
 
             case Some(textUI) =>
@@ -69,6 +69,6 @@ import javax.swing.SwingUtilities
 
         gameLoop()
 
-      case None => ()
+      case None => sys.exit(0)
 
   gameLoop()

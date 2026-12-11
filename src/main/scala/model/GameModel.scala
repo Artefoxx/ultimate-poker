@@ -71,8 +71,7 @@ private[model] class GameModel(
 
           if nextGame.phase == GamePhase.Showdown then
             RoundSettlement.settle(nextGame)
-          else
-            nextGame
+          else nextGame
         }
 
         result match
@@ -81,8 +80,7 @@ private[model] class GameModel(
 
             game = newGame
 
-            undoManager =
-              undoManager.record(command, previousGame)
+            undoManager = undoManager.record(command, previousGame)
 
             Right(())
 
@@ -119,7 +117,7 @@ private[model] class GameModel(
 
   override def nextRound(): Either[String, Unit] =
 
-    val command = NextRoundCommand(gameFactory)
+    val command      = NextRoundCommand(gameFactory)
     val previousGame = game
 
     Try(command.execute(game)) match
@@ -128,8 +126,7 @@ private[model] class GameModel(
 
         game = newGame
 
-        undoManager =
-          undoManager.record(command, previousGame)
+        undoManager = undoManager.record(command, previousGame)
 
         Right(())
 

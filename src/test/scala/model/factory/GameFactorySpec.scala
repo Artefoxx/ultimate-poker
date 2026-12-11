@@ -1,15 +1,15 @@
-package factory
+package model.factory
 
-import controller.GameController
 import model.*
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 
 class GameFactorySpec extends AnyWordSpec with Matchers:
+
   "FixedDeckGameFactory" should:
-    "deal the supplied cards in order when injected into the controller" in:
+    "deal the supplied cards in order" in:
       val deck = Deck.full
-      val game = new GameController(new FixedDeckGameFactory(deck)).getGameState
+      val game = new FixedDeckGameFactory(deck).newGame()
 
       game.playerCards shouldBe deck.take(2)
       game.dealerCards shouldBe deck.slice(2, 4)

@@ -1,8 +1,8 @@
-package command
+package model.command
 
 import model.*
 import model.RoundTestData.*
-import factory.FixedDeckGameFactory
+import model.factory.FixedDeckGameFactory
 import org.scalatest.wordspec.AnyWordSpec
 import org.scalatest.matchers.should.Matchers
 

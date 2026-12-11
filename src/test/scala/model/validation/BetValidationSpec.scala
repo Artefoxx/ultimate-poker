@@ -1,7 +1,7 @@
-package validation
+package model.validation
 
 import model.*
-import command.*
+import model.command.*
 import org.scalatest.wordspec.AnyWordSpec
 import org.scalatest.matchers.should.Matchers
 

@@ -3,7 +3,8 @@ package model.command
 import model.*
 import model.factory.GameFactory
 
-private[model] case class NextRoundCommand(factory: GameFactory) extends GameCommand:
+private[model] case class NextRoundCommand(factory: GameFactory)
+    extends GameCommand:
 
   override def execute(game: GameState): GameState =
 

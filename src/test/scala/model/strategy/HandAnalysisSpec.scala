@@ -1,4 +1,4 @@
-package strategy
+package model.strategy
 
 import model.*
 import org.scalatest.matchers.should.Matchers

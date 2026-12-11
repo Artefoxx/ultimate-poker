@@ -1,5 +1,5 @@
 import controller.ControllerInterface
-import view.TextUI
+import view.ViewInterface
 import scala.annotation.tailrec
 import model.ModelInterface
 
@@ -7,7 +7,7 @@ import model.ModelInterface
   val model = ModelInterface.create()
 
   val controller = ControllerInterface.create(model)
-  val textUI     = new TextUI(controller)
+  val textUI     = ViewInterface.createText(controller)
 
   controller.add(textUI)
   textUI.update()

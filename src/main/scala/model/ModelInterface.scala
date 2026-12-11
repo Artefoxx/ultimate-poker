@@ -16,8 +16,8 @@ trait ModelInterface:
 
 object ModelInterface:
 
-    def create(
-        config: GameConfig = GameConfig.default
-    ): ModelInterface =
+  def create(
+      config: GameConfig = GameConfig.default
+  ): ModelInterface =
 
-        new GameModel(config = config)
+    new GameModel(config = config)

@@ -1,4 +1,4 @@
-package command
+package model.command
 
 import model.*
 import org.scalatest.wordspec.AnyWordSpec

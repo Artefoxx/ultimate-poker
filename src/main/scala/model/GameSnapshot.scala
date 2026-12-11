@@ -1,10 +1,6 @@
 package model
 
-import model.strategy.{
-  HandAnalysis,
-  FiveCardStrategy,
-  SevenCardStrategy
-}
+import model.strategy.{HandAnalysis, FiveCardStrategy, SevenCardStrategy}
 
 case class GameSnapshot(
     phase: GamePhase,
@@ -41,16 +37,12 @@ object GameSnapshot:
       game.communityCards.take(visibleCards)
 
     val dealerCards =
-      if game.phase == GamePhase.Showdown then
-        game.dealerCards
-      else
-        Vector.empty[Card]
+      if game.phase == GamePhase.Showdown then game.dealerCards
+      else Vector.empty[Card]
 
     val result =
-      if game.phase == GamePhase.Showdown then
-        Some(RoundResult.evaluate(game))
-      else
-        None
+      if game.phase == GamePhase.Showdown then Some(RoundResult.evaluate(game))
+      else None
 
     val playerHand = result match
       case Some(roundResult) =>
@@ -74,7 +66,6 @@ object GameSnapshot:
       playerHand = playerHand,
       dealerHand = result.map(_.dealerHand.rank),
       outcome = result.map(_.outcome),
-      canStartNextRound =
-        game.phase == GamePhase.Showdown &&
+      canStartNextRound = game.phase == GamePhase.Showdown &&
         game.betting.canStartNextRound
     )

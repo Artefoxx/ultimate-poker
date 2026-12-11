@@ -30,5 +30,5 @@ trait ControllerInterface:
 
 object ControllerInterface:
 
-    def create(model: ModelInterface): ControllerInterface =
-        new GameController(model)
+  def create(model: ModelInterface): ControllerInterface =
+    new GameController(model)

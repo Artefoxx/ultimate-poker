@@ -1,39 +1,41 @@
 package controller
 
 import model.*
-import command.*
 import observer.Observer
 import org.scalatest.wordspec.AnyWordSpec
 import org.scalatest.matchers.should.Matchers
-import factory.FixedDeckGameFactory
 
 class GameControllerSpec extends AnyWordSpec with Matchers:
 
   "GameController" should {
 
     "start at PreFlop with initial betting state" in {
-      val controller = new GameController()
+      val controller = ControllerInterface.create(ModelInterface.create())
 
-      controller.getGameState.phase shouldBe GamePhase.PreFlop
-      controller.getGameState.betting shouldBe BettingState.initial
+      controller.getGameSnapshot.phase shouldBe GamePhase.PreFlop
+      controller.getGameSnapshot.playerBalance shouldBe 980
+      controller.getGameSnapshot.ante shouldBe 10
+      controller.getGameSnapshot.blind shouldBe 10
+      controller.getGameSnapshot.playBet shouldBe 0
+      controller.getGameSnapshot.folded shouldBe false
     }
 
     "move from PreFlop to Flop after Check" in {
-      val controller = new GameController()
+      val controller = ControllerInterface.create(ModelInterface.create())
 
-      controller.executeCommand(CheckCommand) shouldBe Right(())
+      controller.check() shouldBe Right(())
 
-      controller.getGameState.phase shouldBe GamePhase.Flop
+      controller.getGameSnapshot.phase shouldBe GamePhase.Flop
     }
 
     "reach Showdown through valid actions" in {
-      val controller = new GameController()
+      val controller = ControllerInterface.create(ModelInterface.create())
 
-      controller.executeCommand(CheckCommand) shouldBe Right(())
-      controller.executeCommand(CheckCommand) shouldBe Right(())
-      controller.executeCommand(PlayCommand(1)) shouldBe Right(())
+      controller.check() shouldBe Right(())
+      controller.check() shouldBe Right(())
+      controller.play(1) shouldBe Right(())
 
-      controller.getGameState.phase shouldBe GamePhase.Showdown
+      controller.getGameSnapshot.phase shouldBe GamePhase.Showdown
     }
 
     "place a Play bet and update the balance" in {
@@ -50,41 +52,41 @@ class GameControllerSpec extends AnyWordSpec with Matchers:
       )
 
       val controller =
-        new GameController(new FixedDeckGameFactory(deck))
+        ControllerInterface.create(TestModelFactory.fixedDeck(deck))
 
-      controller.executeCommand(PlayCommand(4)) shouldBe Right(())
+      controller.play(4) shouldBe Right(())
 
-      controller.getGameState.betting.playBet shouldBe 40
-      controller.getGameState.betting.playerBalance shouldBe 940
-      controller.getGameState.phase shouldBe GamePhase.Showdown
+      controller.getGameSnapshot.playBet shouldBe 40
+      controller.getGameSnapshot.playerBalance shouldBe 940
+      controller.getGameSnapshot.phase shouldBe GamePhase.Showdown
 
-      RoundResult.evaluate(controller.getGameState).outcome shouldBe
-        RoundOutcome.DealerWin
+      controller.getGameSnapshot.outcome shouldBe
+        Some(RoundOutcome.DealerWin)
     }
 
     "reject an invalid action without changing the game" in {
-      val controller   = new GameController()
-      val originalGame = controller.getGameState
+      val controller   = ControllerInterface.create(ModelInterface.create())
+      val originalGame = controller.getGameSnapshot
 
-      controller.executeCommand(PlayCommand(2)) shouldBe
+      controller.play(2) shouldBe
         Left("Action is not allowed in this phase")
 
-      controller.getGameState shouldBe originalGame
+      controller.getGameSnapshot shouldBe originalGame
     }
 
     "reject actions after Showdown" in {
-      val controller = new GameController()
+      val controller = ControllerInterface.create(ModelInterface.create())
 
-      controller.executeCommand(PlayCommand(3)) shouldBe Right(())
+      controller.play(3) shouldBe Right(())
 
-      controller.executeCommand(CheckCommand) shouldBe
+      controller.check() shouldBe
         Left("Play bet has already been placed")
 
-      controller.getGameState.phase shouldBe GamePhase.Showdown
+      controller.getGameSnapshot.phase shouldBe GamePhase.Showdown
     }
 
     "notify observers after a successful action" in {
-      val controller  = new GameController()
+      val controller  = ControllerInterface.create(ModelInterface.create())
       var updateCount = 0
 
       val observer = new Observer:
@@ -92,13 +94,13 @@ class GameControllerSpec extends AnyWordSpec with Matchers:
           updateCount += 1
 
       controller.add(observer)
-      controller.executeCommand(CheckCommand) shouldBe Right(())
+      controller.check() shouldBe Right(())
 
       updateCount shouldBe 1
     }
 
     "not notify observers after an invalid action" in {
-      val controller  = new GameController()
+      val controller  = ControllerInterface.create(ModelInterface.create())
       var updateCount = 0
 
       val observer = new Observer:
@@ -106,14 +108,14 @@ class GameControllerSpec extends AnyWordSpec with Matchers:
           updateCount += 1
 
       controller.add(observer)
-      controller.executeCommand(PlayCommand(2)) shouldBe
+      controller.play(2) shouldBe
         Left("Action is not allowed in this phase")
 
       updateCount shouldBe 0
     }
 
     "stop notifying removed observers" in {
-      val controller  = new GameController()
+      val controller  = ControllerInterface.create(ModelInterface.create())
       var updateCount = 0
 
       val observer = new Observer:
@@ -122,115 +124,115 @@ class GameControllerSpec extends AnyWordSpec with Matchers:
 
       controller.add(observer)
 
-      controller.executeCommand(CheckCommand) shouldBe Right(())
+      controller.check() shouldBe Right(())
       updateCount shouldBe 1
 
       controller.remove(observer)
 
-      controller.executeCommand(CheckCommand) shouldBe Right(())
+      controller.check() shouldBe Right(())
       updateCount shouldBe 1
     }
 
     "undo successful actions in reverse order and skip rejected actions" in {
-      val controller = new GameController()
-      val initial    = controller.getGameState
+      val controller = ControllerInterface.create(ModelInterface.create())
+      val initial    = controller.getGameSnapshot
 
-      controller.executeCommand(CheckCommand) shouldBe Right(())
-      val flop = controller.getGameState
-      controller.executeCommand(PlayCommand(2)) shouldBe Right(())
-      controller.executeCommand(CheckCommand).isLeft shouldBe true
-
-      controller.undo() shouldBe Right(())
-      controller.getGameState shouldBe flop
+      controller.check() shouldBe Right(())
+      val flop = controller.getGameSnapshot
+      controller.play(2) shouldBe Right(())
+      controller.check().isLeft shouldBe true
 
       controller.undo() shouldBe Right(())
-      controller.getGameState shouldBe initial
+      controller.getGameSnapshot shouldBe flop
+
+      controller.undo() shouldBe Right(())
+      controller.getGameSnapshot shouldBe initial
 
       controller.undo() shouldBe Left("Nothing to undo")
-      controller.getGameState shouldBe initial
+      controller.getGameSnapshot shouldBe initial
     }
     "reject redo when history is empty" in {
-      val controller = new GameController()
+      val controller = ControllerInterface.create(ModelInterface.create())
 
       controller.redo() shouldBe Left("Nothing to redo")
     }
 
     "restore the game with redo" in {
-      val controller = new GameController()
-      val initial    = controller.getGameState
+      val controller = ControllerInterface.create(ModelInterface.create())
+      val initial    = controller.getGameSnapshot
 
-      controller.executeCommand(CheckCommand) shouldBe Right(())
-      val flop = controller.getGameState
+      controller.check() shouldBe Right(())
+      val flop = controller.getGameSnapshot
 
       controller.undo() shouldBe Right(())
-      controller.getGameState shouldBe initial
+      controller.getGameSnapshot shouldBe initial
 
       controller.redo() shouldBe Right(())
-      controller.getGameState shouldBe flop
+      controller.getGameSnapshot shouldBe flop
     }
 
     "clear redo history after a new action" in {
-      val controller = new GameController()
+      val controller = ControllerInterface.create(ModelInterface.create())
 
-      controller.executeCommand(CheckCommand) shouldBe Right(())
+      controller.check() shouldBe Right(())
       controller.undo() shouldBe Right(())
-      controller.executeCommand(PlayCommand(4)) shouldBe Right(())
+      controller.play(4) shouldBe Right(())
 
       controller.redo() shouldBe Left("Nothing to redo")
     }
 
     "reject a new round before Showdown" in {
-      val controller = new GameController()
-      val initial    = controller.getGameState
+      val controller = ControllerInterface.create(ModelInterface.create())
+      val initial    = controller.getGameSnapshot
 
       controller.nextRound().isLeft shouldBe true
-      controller.getGameState shouldBe initial
+      controller.getGameSnapshot shouldBe initial
     }
 
     "start a new round and preserve the balance" in {
-      val controller = new GameController()
+      val controller = ControllerInterface.create(ModelInterface.create())
 
-      controller.executeCommand(PlayCommand(4)) shouldBe Right(())
+      controller.play(4) shouldBe Right(())
 
-      val finished = controller.getGameState
+      val finished = controller.getGameSnapshot
 
       controller.nextRound() shouldBe Right(())
 
-      val next = controller.getGameState
+      val next = controller.getGameSnapshot
 
       next.phase shouldBe GamePhase.PreFlop
-      next.betting.playerBalance shouldBe
-        finished.betting.playerBalance - 20
+      next.playerBalance shouldBe
+        finished.playerBalance - 20
 
-      next.betting.playBet shouldBe 0
+      next.playBet shouldBe 0
 
       controller.undo() shouldBe Right(())
-      controller.getGameState shouldBe finished
+      controller.getGameSnapshot shouldBe finished
 
       controller.redo() shouldBe Right(())
-      controller.getGameState shouldBe next
+      controller.getGameSnapshot shouldBe next
     }
 
     "handle exceptions during command execution" in {
-      val controller = new GameController(
-        new FixedDeckGameFactory(Vector.empty[Card])
+      val controller = ControllerInterface.create(
+        TestModelFactory.fixedDeck(Vector.empty[Card])
       )
 
-      val initial = controller.getGameState
+      val initial = controller.getGameSnapshot
 
-      controller.executeCommand(PlayCommand(4)).isLeft shouldBe true
-      controller.getGameState shouldBe initial
+      controller.play(4).isLeft shouldBe true
+      controller.getGameSnapshot shouldBe initial
       controller.undo() shouldBe Left("Nothing to undo")
     }
 
     "notify observers after undo redo and next round" in {
-      val controller = new GameController()
+      val controller = ControllerInterface.create(ModelInterface.create())
       var updates    = 0
 
       controller.add(new Observer:
         override def update(): Unit = updates += 1)
 
-      controller.executeCommand(PlayCommand(4)) shouldBe Right(())
+      controller.play(4) shouldBe Right(())
       controller.undo() shouldBe Right(())
       controller.redo() shouldBe Right(())
       controller.nextRound() shouldBe Right(())

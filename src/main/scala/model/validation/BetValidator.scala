@@ -3,7 +3,7 @@ package model.validation
 import model.GameState
 import model.command.GameCommand
 
-private[model] abstract class BetValidator(
+abstract private[model] class BetValidator(
     val next: Option[BetValidator]
 ):
   protected def check(

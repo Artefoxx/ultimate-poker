@@ -6,16 +6,18 @@ import model.{Difficulty, GameConfig}
 import java.awt.{Color, Font}
 import javax.swing.event.{DocumentEvent, DocumentListener}
 
-class MainMenu(onStart: GameConfig => Unit) extends MainFrame:
+private[view] class MainMenu(onStart: GameConfig => Unit)
+    extends MainFrame
+    with WindowViewInterface:
 
   title = "Ultimate Poker - Main Menu"
   preferredSize = new Dimension(560, 480)
   resizable = false
 
   private val backgroundColor = new Color(17, 29, 23)
-  private val tableColor = new Color(33, 77, 54)
-  private val textColor = new Color(235, 230, 215)
-  private val goldColor = new Color(200, 170, 110)
+  private val tableColor      = new Color(33, 77, 54)
+  private val textColor       = new Color(235, 230, 215)
+  private val goldColor       = new Color(200, 170, 110)
 
   private val balanceField = new TextField("1000", 10)
 
@@ -25,17 +27,17 @@ class MainMenu(onStart: GameConfig => Unit) extends MainFrame:
 
   private val customAnteField = new TextField("10", 10)
 
-  private val anteLabel = new Label()
-  private val blindLabel = new Label()
+  private val anteLabel        = new Label()
+  private val blindLabel       = new Label()
   private val maximumCostLabel = new Label()
-  private val errorLabel = new Label(" ")
+  private val errorLabel       = new Label(" ")
 
   private val startButton = new Button("Start Game")
-  private val exitButton = new Button("Exit Game")
+  private val exitButton  = new Button("Exit Game")
 
   private val titleLabel = new Label("ULTIMATE POKER")
 
-  private val rulesButton = new Button("How to Play")
+  private val rulesButton         = new Button("How to Play")
   private val rulesLanguageButton = new Button("DE")
 
   private var rulesInGerman = false
@@ -128,15 +130,15 @@ class MainMenu(onStart: GameConfig => Unit) extends MainFrame:
       opaque = false
       contents += startButton
       contents += exitButton
-    
-    contents += new FlowPanel:
-        opaque = false
 
-        contents += exitButton
-        contents += rulesButton
-        contents += rulesLanguageButton
-        contents += startButton
-    
+    contents += new FlowPanel:
+      opaque = false
+
+      contents += exitButton
+      contents += rulesButton
+      contents += rulesLanguageButton
+      contents += startButton
+
     contents += rulesPanel
 
   private def readConfig(): Either[String, GameConfig] =
@@ -168,8 +170,7 @@ class MainMenu(onStart: GameConfig => Unit) extends MainFrame:
 
   private def updatePreview(): Unit =
 
-    customAnteField.enabled =
-      difficultyBox.selection.item == "Custom"
+    customAnteField.enabled = difficultyBox.selection.item == "Custom"
 
     readConfig() match
 
@@ -221,46 +222,45 @@ class MainMenu(onStart: GameConfig => Unit) extends MainFrame:
 
     case SelectionChanged(_) =>
       updatePreview()
-    
+
     case ButtonClicked(`rulesButton`) =>
 
-        rulesPanel.visible = !rulesPanel.visible
+      rulesPanel.visible = !rulesPanel.visible
 
-        rulesLanguageButton.visible = rulesPanel.visible
+      rulesLanguageButton.visible = rulesPanel.visible
 
-        if rulesPanel.visible then
+      if rulesPanel.visible then
 
-            rulesButton.text = "Hide Rules"
+        rulesButton.text = "Hide Rules"
 
-            peer.setSize(560, 740)
+        peer.setSize(560, 740)
 
-        else
+      else
 
-            rulesButton.text = "How to Play"
+        rulesButton.text = "How to Play"
 
-            peer.setSize(560, 480)
+        peer.setSize(560, 480)
 
-        peer.validate()
-        peer.repaint()
-
+      peer.validate()
+      peer.repaint()
 
     case ButtonClicked(`rulesLanguageButton`) =>
 
-        rulesInGerman = !rulesInGerman
+      rulesInGerman = !rulesInGerman
 
-        if rulesInGerman then
+      if rulesInGerman then
 
-            rulesText.text = GameRules.german
+        rulesText.text = GameRules.german
 
-            rulesLanguageButton.text = "EN"
+        rulesLanguageButton.text = "EN"
 
-        else
+      else
 
-            rulesText.text = GameRules.english
+        rulesText.text = GameRules.english
 
-            rulesLanguageButton.text = "DE"
+        rulesLanguageButton.text = "DE"
 
-        rulesText.peer.setCaretPosition(0)
+      rulesText.peer.setCaretPosition(0)
 
     case ButtonClicked(`startButton`) =>
 

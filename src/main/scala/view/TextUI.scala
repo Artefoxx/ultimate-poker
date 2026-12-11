@@ -5,7 +5,9 @@ import model.*
 import controller.ControllerInterface
 import scala.swing.Publisher
 
-class TextUI(controller: ControllerInterface) extends Observer with Publisher:
+private[view] class TextUI(controller: ControllerInterface)
+    extends TextViewInterface
+    with Publisher:
 
   def showGame(game: GameSnapshot): Unit =
 
@@ -21,9 +23,7 @@ class TextUI(controller: ControllerInterface) extends Observer with Publisher:
 
     println("\n--- Player cards ---")
 
-    game.playerCards.foreach(card =>
-      println(s"${card.rank} of ${card.suit}")
-    )
+    game.playerCards.foreach(card => println(s"${card.rank} of ${card.suit}"))
 
     game.playerHand match
       case Some(rank) =>
@@ -42,30 +42,21 @@ class TextUI(controller: ControllerInterface) extends Observer with Publisher:
 
     if game.phase == GamePhase.Showdown then
 
-      game.dealerCards.foreach(card =>
-        println(s"${card.rank} of ${card.suit}")
-      )
+      game.dealerCards.foreach(card => println(s"${card.rank} of ${card.suit}"))
 
       println("\n--- Round result ---")
 
-      game.playerHand.foreach(rank =>
-        println(s"Player hand: $rank")
-      )
+      game.playerHand.foreach(rank => println(s"Player hand: $rank"))
 
-      game.dealerHand.foreach(rank =>
-        println(s"Dealer hand: $rank")
-      )
+      game.dealerHand.foreach(rank => println(s"Dealer hand: $rank"))
 
-      game.outcome.foreach(outcome =>
-        println(s"Result: $outcome")
-      )
+      game.outcome.foreach(outcome => println(s"Result: $outcome"))
 
       if !game.canStartNextRound then
         println("GAME OVER")
         println("Not enough chips for the next round.")
 
-    else
-      println("Hidden")
+    else println("Hidden")
 
     println("==================================\n")
 
@@ -90,9 +81,9 @@ class TextUI(controller: ControllerInterface) extends Observer with Publisher:
         controller.executeInput(value) match
           case Left("Unknown command") =>
             println("Unknown command")
-          
+
           case result =>
-            printResult(result)        
+            printResult(result)
   }
 
   private def printResult(result: Either[String, Unit]): Unit =
