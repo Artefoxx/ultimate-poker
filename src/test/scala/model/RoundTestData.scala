@@ -1,5 +1,8 @@
 package model
 
+import model.*
+import model.impl.*
+
 object RoundTestData:
 
   def cards(s: String): Vector[Card] =

@@ -1,6 +1,9 @@
 package model
 
-import model.factory.{GameFactory, FixedDeckGameFactory}
+import model.*
+import model.impl.*
+
+import model.impl.factory.{GameFactory, FixedDeckGameFactory}
 
 object TestModelFactory:
 

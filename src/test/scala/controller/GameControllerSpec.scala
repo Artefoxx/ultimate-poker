@@ -1,5 +1,7 @@
 package controller
 
+import controller.impl.*
+
 import model.*
 import observer.Observer
 import org.scalatest.wordspec.AnyWordSpec

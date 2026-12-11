@@ -1,5 +1,8 @@
 package model
 
+import model.*
+import model.impl.*
+
 enum HandRank:
   case HighCard
   case OnePair

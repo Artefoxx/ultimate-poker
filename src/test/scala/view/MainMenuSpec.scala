@@ -1,5 +1,7 @@
 package view
 
+import view.impl.*
+
 import model.GameConfig
 import java.awt.FlowLayout
 import javax.swing.*

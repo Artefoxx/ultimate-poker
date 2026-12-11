@@ -1,5 +1,7 @@
 package view
 
+import view.impl.*
+
 import model.*
 import controller.ControllerInterface
 import model.TestModelFactory.*

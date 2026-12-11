@@ -1,5 +1,7 @@
 package view
 
+import view.impl.*
+
 import java.awt.{Component, Container}
 import javax.swing.*
 

@@ -1,5 +1,8 @@
 package model
 
+import model.*
+import model.impl.*
+
 final class GameConfig private (
     val startingBalance: Int,
     val ante: Int

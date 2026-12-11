@@ -1,6 +1,9 @@
 package model
 
-import model.strategy.{HandAnalysis, FiveCardStrategy, SevenCardStrategy}
+import model.*
+import model.impl.*
+
+import model.impl.strategy.{HandAnalysis, FiveCardStrategy, SevenCardStrategy}
 
 case class GameSnapshot(
     phase: GamePhase,

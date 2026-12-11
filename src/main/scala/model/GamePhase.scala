@@ -1,5 +1,8 @@
 package model
 
+import model.*
+import model.impl.*
+
 enum GamePhase:
   case PreFlop, Flop, River, Showdown
 

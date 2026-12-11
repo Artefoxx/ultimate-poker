@@ -1,5 +1,8 @@
 package model
 
+import model.*
+import model.impl.*
+
 import org.scalatest.wordspec.AnyWordSpec
 import org.scalatest.matchers.should.Matchers
 import model.TestModelFactory.*
