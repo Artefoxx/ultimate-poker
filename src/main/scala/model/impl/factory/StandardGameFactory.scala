@@ -1,9 +1,10 @@
 package model.impl.factory
 
+import model.data.*
+
 import model.*
 import model.impl.*
 
-import model.{Card}
 import model.impl.{Deck}
 
 private[model] class StandardGameFactory extends GameFactory:

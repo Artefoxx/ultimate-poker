@@ -1,5 +1,7 @@
 package view
 
+import model.data.*
+
 import view.impl.*
 
 import model.*

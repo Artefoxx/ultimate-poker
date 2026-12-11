@@ -1,5 +1,7 @@
 package model
 
+import model.data.*
+
 import model.*
 import model.impl.*
 
@@ -30,10 +32,10 @@ object TestModelFactory:
       deck: Vector[Card] = defaultDeck
   ): GameSnapshot =
     val game = new FixedDeckGameFactory(deck).newGame()
-    GameSnapshot.from(game.copy(phase = phase))
+    GameSnapshotBuilder.from(game.copy(phase = phase))
 
   def winningSnapshot: GameSnapshot =
-    GameSnapshot.from(
+    GameSnapshotBuilder.from(
       RoundTestData.winningGame.copy(
         phase = GamePhase.Showdown
       )

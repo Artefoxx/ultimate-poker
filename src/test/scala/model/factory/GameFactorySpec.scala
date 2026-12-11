@@ -1,5 +1,7 @@
 package model.impl.factory
 
+import model.data.*
+
 import model.impl.*
 
 import model.*

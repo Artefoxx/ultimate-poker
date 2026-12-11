@@ -1,7 +1,6 @@
 package model
 
-import model.*
-import model.impl.*
+import model.data.*
 
 import model.impl.GameModel
 

@@ -1,9 +1,10 @@
 package model.impl.factory
 
+import model.data.*
+
 import model.*
 import model.impl.*
 
-import model.{Card, GamePhase, GameConfig}
 import model.impl.{GameState, BettingState}
 
 abstract private[model] class GameFactory:

@@ -1,5 +1,7 @@
 package view.impl
 
+import model.data.*
+
 private[view] object GameRules:
 
   val english: String =

@@ -1,9 +1,10 @@
 package view
 
+import model.data.*
+
 import view.impl.*
 
 import controller.ControllerInterface
-import model.GameConfig
 import observer.Observer
 
 trait ViewInterface extends Observer

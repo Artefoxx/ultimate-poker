@@ -1,10 +1,6 @@
-package model
+package model.impl
 
-import model.*
-import model.impl.*
-
-enum GamePhase:
-  case PreFlop, Flop, River, Showdown
+import model.data.*
 
 private[model] def nextPhase(game: GameState): GameState =
   val next = game.phase match

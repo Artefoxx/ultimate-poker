@@ -1,10 +1,11 @@
 package view.impl
 
+import model.data.*
+
 import view.*
 
 import scala.swing.*
 import scala.swing.event.{ButtonClicked, SelectionChanged}
-import model.{Difficulty, GameConfig}
 import java.awt.{Color, Font}
 import javax.swing.event.{DocumentEvent, DocumentListener}
 

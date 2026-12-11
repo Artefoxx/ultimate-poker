@@ -1,7 +1,4 @@
-package model
-
-import model.*
-import model.impl.*
+package model.data
 
 enum Suit:
   case Hearts, Diamond, Spades, Clubs

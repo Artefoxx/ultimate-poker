@@ -1,7 +1,4 @@
-package model
-
-import model.*
-import model.impl.*
+package model.data
 
 final class GameConfig private (
     val startingBalance: Int,

@@ -1,9 +1,9 @@
 package view.impl
 
+import model.data.*
+
 import scala.swing.*
 import java.awt.{Color, Font}
-import model.{Card, Rank, Suit}
-
 private[view] class CardView extends Label:
 
   preferredSize = new Dimension(80, 110)

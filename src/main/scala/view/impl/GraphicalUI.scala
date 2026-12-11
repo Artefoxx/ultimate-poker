@@ -1,5 +1,7 @@
 package view.impl
 
+import model.data.*
+
 import view.*
 
 import scala.swing.*
@@ -8,8 +10,6 @@ import controller.ControllerInterface
 import observer.Observer
 import java.awt.Color
 import javax.swing.border.Border
-import model.{Card, GamePhase, RoundOutcome}
-
 private[view] class GraphicalUI(
     controller: ControllerInterface,
     onBackToMenu: () => Unit = () => ()

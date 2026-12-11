@@ -1,5 +1,7 @@
 package controller
 
+import model.data.*
+
 import controller.impl.*
 
 import model.*

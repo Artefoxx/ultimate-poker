@@ -1,9 +1,11 @@
 package controller.impl
 
+import model.data.*
+
 import controller.ControllerInterface
 
 import observer.{Observer, Observable}
-import model.{ModelInterface, GameSnapshot, GameAction}
+import model.{ModelInterface}
 import scala.util.Try
 
 private[controller] class GameController(model: ModelInterface)

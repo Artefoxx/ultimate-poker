@@ -1,5 +1,7 @@
 package model.impl
 
+import model.data.*
+
 import model.*
 import model.impl.*
 

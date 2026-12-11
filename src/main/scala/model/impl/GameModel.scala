@@ -1,5 +1,7 @@
 package model.impl
 
+import model.data.*
+
 import model.impl.*
 
 import model.*
@@ -30,7 +32,7 @@ private[model] class GameModel(
     UndoManager()
 
   override def getGameSnapshot: GameSnapshot =
-    GameSnapshot.from(game)
+    GameSnapshotBuilder.from(game)
 
   private def toCommand(action: GameAction): GameCommand =
     action match
