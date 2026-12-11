@@ -52,7 +52,7 @@ class MainSpec extends AnyWordSpec with Matchers:
 
       output should include("Phase: Showdown")
       output should include("Play Bet: 30")
-      output should include("Balance: 950")
+      output should include("--- Round result ---")
     }
 
     "accept Play 4 during PreFlop" in {
@@ -60,7 +60,7 @@ class MainSpec extends AnyWordSpec with Matchers:
 
       output should include("Phase: Showdown")
       output should include("Play Bet: 40")
-      output should include("Balance: 940")
+      output should include("--- Round result ---")
     }
 
     "accept Play 2 during Flop" in {
@@ -68,7 +68,7 @@ class MainSpec extends AnyWordSpec with Matchers:
 
       output should include("Phase: Showdown")
       output should include("Play Bet: 20")
-      output should include("Balance: 960")
+      output should include("--- Round result ---")
     }
 
     "accept Fold during River" in {
@@ -98,7 +98,7 @@ class MainSpec extends AnyWordSpec with Matchers:
       val output = run("PLAY 4\nundo\nundo\nquit\n")
 
       output should include("Phase: Showdown")
-      output should include("Balance: 940")
+      output should include("--- Round result ---")
       output should include("Play Bet: 40")
 
       val restoredPhase = output.lastIndexOf("Phase: PreFlop")

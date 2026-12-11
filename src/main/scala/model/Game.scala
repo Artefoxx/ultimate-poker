@@ -1,8 +1,8 @@
 package model
 
-import factory.StandardGameFactory
+import model.factory.StandardGameFactory
 
-object Game:
+private[model] object Game:
 
   def newGame(): GameState =
     val factory = new StandardGameFactory()

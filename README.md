@@ -1,51 +1,62 @@
 # Ultimate Poker
+
 [![Scala CI](https://github.com/Artefoxx/ultimate-poker/actions/workflows/build.yml/badge.svg)](https://github.com/Artefoxx/ultimate-poker/actions/workflows/build.yml)
 [![Coverage Status](https://coveralls.io/repos/github/Artefoxx/ultimate-poker/badge.svg?branch=main)](https://coveralls.io/github/Artefoxx/ultimate-poker?branch=main)
 
-A university software engineering project implementing the foundations of **Texas Hold'em poker** in Scala 3. The project focuses on game logic, modular design, and automated testing.
-
-> **Status:** Work in progress. The project is not yet a finished, playable poker game.
+A university software engineering project implementing **Ultimate Texas Hold'em** in Scala 3, focusing on modular architecture, design patterns and automated testing.
 
 ## Project overview
 
-The goal is to build a Texas Hold'em application, starting with the card and game-state logic and extending it toward complete betting rounds and a user interface.
+Ultimate Poker allows players to play against a dealer using both a graphical user interface (GUI) and a text-based user interface (TUI).
 
-## Implemented foundations
+Both interfaces are synchronized through the Observer Pattern and share the same game controller.
 
-- Representation of playing cards and a standard 52-card deck
-- Deck shuffling
-- Initial game logic and controller components
-- Automated unit tests using ScalaTest
+## Implemented features
 
-Further gameplay functionality is under development; see the source code for the current implementation.
+- Standard 52-card deck and deck shuffling
+- Complete game flow: PreFlop, Flop, River and Showdown
+- Ante, Blind and Play bets
+- Automatic poker hand evaluation
+- Winner determination and automatic payouts
+- Multiple rounds with persistent player balance
+- Undo and Redo functionality
+- Graphical User Interface using Scala Swing
+- Event-based Text User Interface
+- Synchronized GUI and TUI
+- Dynamic button validation based on game state
+- Error handling using Option and Try
+- Comprehensive automated tests
 
-## Tech stack
+## Architecture
 
-- **Language:** Scala 3.9.0
-- **Build tool:** sbt
-- **Testing:** ScalaTest 3.2.19
+The project follows the **Model-View-Controller (MVC)** architecture and uses several design patterns:
 
-## Getting started
+- Observer
+- Command
+- State
+- Chain of Responsibility
+- Strategy
+- Factory Method
 
-Requirements: a JDK compatible with Scala 3 and **sbt**.
+
+## Tech Stack
+
+- Scala 3.9.0
+- Java 21
+- sbt
+- Scala Swing
+- ScalaTest
+- Scoverage & Stryker4s
+
+## Getting Started
+
+Requirements: JDK 21 and sbt.
 
 ```bash
 git clone https://github.com/Artefoxx/ultimate-poker.git
 cd ultimate-poker
-sbt compile
-sbt test
+sbt run
 ```
-
-To explore the implementation, see `src/main/scala`; test cases are in `src/test/scala`.
-
-## Development roadmap
-
-- Complete the flow of a Texas Hold'em hand (pre-flop, flop, turn, river, showdown)
-- Finalize betting actions and game rules
-- Expand automated tests
-- Add an interactive user interface
-
-These are planned features, not claims of completed functionality.
 
 ## Contributors
 

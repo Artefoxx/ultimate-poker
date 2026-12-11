@@ -1,6 +1,6 @@
 package model
 
-object Deck:
+private[model] object Deck:
   def full: Vector[Card] =
     for
       rank <- ranks

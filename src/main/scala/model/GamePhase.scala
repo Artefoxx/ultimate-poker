@@ -3,7 +3,7 @@ package model
 enum GamePhase:
   case PreFlop, Flop, River, Showdown
 
-def nextPhase(game: GameState): GameState =
+private[model] def nextPhase(game: GameState): GameState =
   val next = game.phase match
     case GamePhase.PreFlop  => GamePhase.Flop
     case GamePhase.Flop     => GamePhase.River

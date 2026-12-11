@@ -1,39 +1,37 @@
 package view
 
 import model.*
-import controller.GameController
-import command.*
+import controller.ControllerInterface
+import model.TestModelFactory.*
 import org.scalatest.wordspec.AnyWordSpec
 import org.scalatest.matchers.should.Matchers
 
 class TextUISpec extends AnyWordSpec with Matchers:
 
-  private def captureOutput(game: GameState): String =
+  private def capture(action: => Unit): String =
     val stream  = new java.io.ByteArrayOutputStream()
-    val printer = new java.io.PrintStream(stream)
+    val printer = new java.io.PrintStream(stream, true, "UTF-8")
 
     try
       Console.withOut(printer) {
-        val controller = new GameController()
-        val textUI     = new TextUI(controller)
-        textUI.showGame(game)
+        action
       }
       printer.flush()
       stream.toString("UTF-8")
     finally printer.close()
 
-  private def captureUpdate(controller: GameController): String =
-    val stream  = new java.io.ByteArrayOutputStream()
-    val printer = new java.io.PrintStream(stream)
+  private def captureOutput(game: GameSnapshot): String =
+    capture {
+      val controller = ControllerInterface.create(ModelInterface.create())
+      val textUI     = new TextUI(controller)
+      textUI.showGame(game)
+    }
 
-    try
-      Console.withOut(printer) {
-        val textUI = new TextUI(controller)
-        textUI.update()
-      }
-      printer.flush()
-      stream.toString("UTF-8")
-    finally printer.close()
+  private def captureUpdate(controller: ControllerInterface): String =
+    capture {
+      val textUI = new TextUI(controller)
+      textUI.update()
+    }
 
   private def cardText(card: Card): String =
     s"${card.rank} of ${card.suit}"
@@ -41,7 +39,7 @@ class TextUISpec extends AnyWordSpec with Matchers:
   "TextUI" should {
 
     "show player cards and hide community and dealer cards during PreFlop" in {
-      val game   = Game.newGame()
+      val game   = snapshot()
       val output = captureOutput(game)
 
       output should include("========= Ultimate Poker =========")
@@ -55,17 +53,17 @@ class TextUISpec extends AnyWordSpec with Matchers:
         output should include(cardText(card))
       }
 
-      game.communityCards.foreach { card =>
+      defaultDeck.slice(4, 9).foreach { card =>
         output should not include cardText(card)
       }
 
-      game.dealerCards.foreach { card =>
+      defaultDeck.slice(2, 4).foreach { card =>
         output should not include cardText(card)
       }
     }
 
     "show 3 community cards and hide dealer cards during Flop" in {
-      val game   = Game.newGame().copy(phase = GamePhase.Flop)
+      val game   = snapshot(GamePhase.Flop)
       val output = captureOutput(game)
 
       output should include("Phase: Flop")
@@ -75,17 +73,17 @@ class TextUISpec extends AnyWordSpec with Matchers:
         output should include(cardText(card))
       }
 
-      game.communityCards.drop(3).foreach { card =>
+      defaultDeck.slice(7, 9).foreach { card =>
         output should not include cardText(card)
       }
 
-      game.dealerCards.foreach { card =>
+      defaultDeck.slice(2, 4).foreach { card =>
         output should not include cardText(card)
       }
     }
 
     "show 5 community cards and hide dealer cards during River" in {
-      val game   = Game.newGame().copy(phase = GamePhase.River)
+      val game   = snapshot(GamePhase.River)
       val output = captureOutput(game)
 
       output should include("Phase: River")
@@ -95,13 +93,13 @@ class TextUISpec extends AnyWordSpec with Matchers:
         output should include(cardText(card))
       }
 
-      game.dealerCards.foreach { card =>
+      defaultDeck.slice(2, 4).foreach { card =>
         output should not include cardText(card)
       }
     }
 
     "reveal dealer cards during Showdown" in {
-      val game   = Game.newGame().copy(phase = GamePhase.Showdown)
+      val game   = snapshot(GamePhase.Showdown)
       val output = captureOutput(game)
 
       output should include("Phase: Showdown")
@@ -118,7 +116,7 @@ class TextUISpec extends AnyWordSpec with Matchers:
     }
 
     "display the initial betting information" in {
-      val game   = Game.newGame()
+      val game   = snapshot()
       val output = captureOutput(game)
 
       output should include("--- Betting ---")
@@ -131,17 +129,13 @@ class TextUISpec extends AnyWordSpec with Matchers:
     }
 
     "display updated betting information" in {
-      val game = Game
-        .newGame()
-        .copy(
-          betting = BettingState(
-            playerBalance = 940,
-            ante = 10,
-            blind = 10,
-            playBet = 40,
-            folded = false
-          )
-        )
+      val game = snapshot().copy(
+        playerBalance = 940,
+        ante = 10,
+        blind = 10,
+        playBet = 40,
+        folded = false
+      )
 
       val output = captureOutput(game)
 
@@ -151,11 +145,7 @@ class TextUISpec extends AnyWordSpec with Matchers:
     }
 
     "display folded status" in {
-      val game = Game
-        .newGame()
-        .copy(
-          betting = BettingState.initial.copy(folded = true)
-        )
+      val game = snapshot().copy(folded = true)
 
       val output = captureOutput(game)
 
@@ -163,9 +153,9 @@ class TextUISpec extends AnyWordSpec with Matchers:
     }
 
     "display the current controller state when updated" in {
-      val controller = new GameController()
+      val controller = ControllerInterface.create(ModelInterface.create())
 
-      controller.executeCommand(CheckCommand) shouldBe Right(())
+      controller.check() shouldBe Right(())
 
       val output = captureUpdate(controller)
 
@@ -173,49 +163,109 @@ class TextUISpec extends AnyWordSpec with Matchers:
       output should include("Balance: 980")
       output should include("Play Bet: 0")
     }
+
     "not evaluate the player hand during PreFlop" in {
-      val game = Game.newGame()
+      val game   = snapshot()
       val output = captureOutput(game)
 
       output should include("Player hand: Not available yet")
     }
+
     "evaluate the player hand using only visible cards" in {
-      val game = GameState(
-        playerCards = Vector(
-          Card(Rank.Ace, Suit.Spades),
-          Card(Rank.Ace, Suit.Hearts)
-        ),
-        dealerCards = Vector(
-          Card(Rank.Queen, Suit.Clubs),
-          Card(Rank.Jack, Suit.Hearts)
-        ),
-        communityCards = Vector(
-          Card(Rank.King, Suit.Clubs),
-          Card(Rank.Nine, Suit.Diamond),
-          Card(Rank.Three, Suit.Spades),
-          Card(Rank.King, Suit.Hearts),
-          Card(Rank.Ace, Suit.Diamond)
-        ),
-        phase = GamePhase.PreFlop
+      val deck = Vector(
+        Card(Rank.Ace, Suit.Spades),
+        Card(Rank.Ace, Suit.Hearts),
+        Card(Rank.Queen, Suit.Clubs),
+        Card(Rank.Jack, Suit.Hearts),
+        Card(Rank.King, Suit.Clubs),
+        Card(Rank.Nine, Suit.Diamond),
+        Card(Rank.Three, Suit.Spades),
+        Card(Rank.King, Suit.Hearts),
+        Card(Rank.Ace, Suit.Diamond)
       )
 
       val flopOutput = captureOutput(
-        game.copy(phase = GamePhase.Flop)
+        snapshot(GamePhase.Flop, deck)
       )
 
       flopOutput should include("Player hand: OnePair")
 
       val riverOutput = captureOutput(
-        game.copy(phase = GamePhase.River)
+        snapshot(GamePhase.River, deck)
       )
 
       riverOutput should include("Player hand: FullHouse")
 
       val showdownOutput = captureOutput(
-        game.copy(phase = GamePhase.Showdown)
+        snapshot(GamePhase.Showdown, deck)
       )
 
       showdownOutput should include("Player hand: FullHouse")
+    }
+
+    "process redo and next round events" in {
+      val controller = ControllerInterface.create(ModelInterface.create())
+      val ui         = new TextUI(controller)
+
+      ui.processInput("redo")
+      ui.processInput("next")
+
+      ui.processInput("play 4")
+      val finished = controller.getGameSnapshot
+
+      ui.processInput("undo")
+      controller.getGameSnapshot.phase shouldBe GamePhase.PreFlop
+
+      ui.processInput("redo")
+      controller.getGameSnapshot shouldBe finished
+
+      ui.processInput("next")
+      controller.getGameSnapshot.phase shouldBe GamePhase.PreFlop
+    }
+
+    "display the complete round result during Showdown" in {
+      val output = captureOutput(winningSnapshot)
+      val result = output.split("--- Round result ---")(1)
+
+      result should include("Player hand: TwoPair")
+      result should include("Dealer hand: OnePair")
+      result should include("Result: PlayerWin")
+    }
+
+    "not display Game Over when another round is possible" in {
+      val controller = ControllerInterface.create(showdownWithBalance(30))
+
+      controller.getGameSnapshot.phase shouldBe GamePhase.Showdown
+      controller.getGameSnapshot.canStartNextRound shouldBe true
+
+      val output = captureUpdate(controller)
+
+      output should include("Phase: Showdown")
+      output should not include "GAME OVER"
+      output should not include "Not enough chips"
+    }
+
+    "display Game Over when balance is insufficient" in {
+      val controller = ControllerInterface.create(showdownWithBalance(29))
+
+      controller.getGameSnapshot.phase shouldBe GamePhase.Showdown
+      controller.getGameSnapshot.canStartNextRound shouldBe false
+
+      val output = captureUpdate(controller)
+
+      output should include("GAME OVER")
+      output should include("Not enough chips for the next round.")
+    }
+
+    "display exactly the unknown command message" in {
+      val controller = ControllerInterface.create(ModelInterface.create())
+      val ui         = new TextUI(controller)
+
+      val output = capture {
+        ui.processInput("invalid")
+      }
+
+      output.trim shouldBe "Unknown command"
     }
 
   }
