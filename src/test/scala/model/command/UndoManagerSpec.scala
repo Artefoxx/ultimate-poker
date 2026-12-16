@@ -1,4 +1,8 @@
-package model.command
+package model.impl.command
+
+import model.data.*
+
+import model.impl.*
 
 import model.*
 import model.RoundTestData.*

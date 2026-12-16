@@ -1,4 +1,8 @@
-package model.factory
+package model.impl.factory
+
+import model.data.*
+
+import model.impl.*
 
 import model.*
 import org.scalatest.matchers.should.Matchers

@@ -1,6 +1,9 @@
 package view
 
-import model.GameConfig
+import model.data.*
+
+import view.impl.*
+
 import java.awt.FlowLayout
 import javax.swing.*
 import javax.swing.event.DocumentEvent

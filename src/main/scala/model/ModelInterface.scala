@@ -1,5 +1,9 @@
 package model
 
+import model.data.*
+
+import model.impl.GameModel
+
 trait ModelInterface:
 
   def getGameSnapshot: GameSnapshot

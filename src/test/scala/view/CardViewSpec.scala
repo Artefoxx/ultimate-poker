@@ -1,5 +1,9 @@
 package view
 
+import model.data.*
+
+import view.impl.*
+
 import model.*
 import java.awt.Color
 import javax.swing.SwingUtilities

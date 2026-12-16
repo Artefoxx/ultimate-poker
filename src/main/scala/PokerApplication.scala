@@ -1,5 +1,6 @@
+import model.data.*
 import controller.ControllerInterface
-import model.{GameConfig, ModelInterface}
+import model.{ModelInterface}
 import view.{ViewInterface, TextViewInterface}
 import scala.io.StdIn
 import scala.annotation.tailrec

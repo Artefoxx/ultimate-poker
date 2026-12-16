@@ -1,0 +1,6 @@
+package model.data
+
+enum GameAction:
+  case Check
+  case Fold
+  case Play(multiplier: Int)

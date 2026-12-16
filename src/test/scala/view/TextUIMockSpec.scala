@@ -1,5 +1,7 @@
 package view
 
+import view.impl.*
+
 import controller.ControllerInterface
 import model.TestModelFactory
 import org.scalamock.scalatest.MockFactory

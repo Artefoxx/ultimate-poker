@@ -1,6 +1,9 @@
 package controller
 
-import model.GameSnapshot
+import model.data.*
+
+import controller.impl.GameController
+
 import observer.Observer
 import model.ModelInterface
 
