@@ -1,6 +1,6 @@
 package model.impl.strategy
 
-import model.data.*
+import data.*
 
 import model.*
 import model.impl.*

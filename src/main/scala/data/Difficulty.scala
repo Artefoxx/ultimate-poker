@@ -1,4 +1,4 @@
-package model.data
+package data
 
 enum Difficulty(val percentage: Int):
   case Easy    extends Difficulty(1)

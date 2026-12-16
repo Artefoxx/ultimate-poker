@@ -1,6 +1,6 @@
 package model.impl.command
 
-import model.data.*
+import data.*
 
 import model.impl.*
 

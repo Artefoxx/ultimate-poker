@@ -1,4 +1,4 @@
-package model.data
+package data
 
 case class GameSnapshot(
     phase: GamePhase,

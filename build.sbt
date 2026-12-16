@@ -16,3 +16,9 @@ Compile / run / mainClass    := Some("runPokerWithGui")
 
 libraryDependencies +=
   "org.scalamock" %% "scalamock-scalatest" % "7.6.3" % Test
+  
+libraryDependencies +=
+  "com.google.inject" % "guice" % "7.0.0"
+ 
+libraryDependencies +=
+  "com.tngtech.archunit" % "archunit" % "1.4.1" % Test

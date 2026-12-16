@@ -1,4 +1,4 @@
-package model.data
+package data
 
 final class GameConfig private (
     val startingBalance: Int,

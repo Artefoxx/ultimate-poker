@@ -1,3 +1,3 @@
-package model.data
+package data
 
 case class Card(rank: Rank, suit: Suit)
