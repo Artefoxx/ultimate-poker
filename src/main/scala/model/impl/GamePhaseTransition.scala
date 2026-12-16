@@ -1,6 +1,6 @@
 package model.impl
 
-import model.data.*
+import data.*
 
 private[model] def nextPhase(game: GameState): GameState =
   val next = game.phase match

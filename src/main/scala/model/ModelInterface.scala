@@ -1,6 +1,6 @@
 package model
 
-import model.data.*
+import data.*
 
 import model.impl.GameModel
 
@@ -19,6 +19,7 @@ trait ModelInterface:
   def nextRound(): Either[String, Unit]
 
 object ModelInterface:
+
 
   def create(
       config: GameConfig = GameConfig.default

@@ -1,6 +1,6 @@
 package view.impl
 
-import model.data.*
+import data.*
 
 import view.*
 

@@ -1,6 +1,6 @@
 package view.impl
 
-import model.data.*
+import data.*
 
 import scala.swing.*
 import java.awt.{Color, Font}

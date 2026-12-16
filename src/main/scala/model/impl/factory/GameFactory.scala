@@ -1,6 +1,6 @@
 package model.impl.factory
 
-import model.data.*
+import data.*
 
 import model.*
 import model.impl.*

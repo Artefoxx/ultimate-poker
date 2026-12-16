@@ -1,6 +1,6 @@
 package controller
 
-import model.data.*
+import data.*
 
 import controller.impl.GameController
 

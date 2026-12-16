@@ -1,6 +1,6 @@
 package model.impl
 
-import model.data.*
+import data.*
 import model.impl.strategy.{HandAnalysis, FiveCardStrategy, SevenCardStrategy}
 
 private[model] object GameSnapshotBuilder:

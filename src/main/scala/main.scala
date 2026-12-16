@@ -1,13 +1,14 @@
 import controller.ControllerInterface
-import view.ViewInterface
+import view.TextViewInterface
 import scala.annotation.tailrec
-import model.ModelInterface
-
+import com.google.inject.Guice
+import data.GameConfig
+import scala.caps.Control
 @main def runPoker(): Unit =
-  val model = ModelInterface.create()
+  val injector = Guice.createInjector(new PokerModule(GameConfig.default, () => ()))
 
-  val controller = ControllerInterface.create(model)
-  val textUI     = ViewInterface.createText(controller)
+  val controller = injector.getInstance(classOf[ControllerInterface])
+  val textUI = injector.getInstance(classOf[TextViewInterface])
 
   controller.add(textUI)
   textUI.update()

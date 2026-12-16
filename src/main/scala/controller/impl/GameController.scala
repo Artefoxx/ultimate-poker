@@ -1,6 +1,6 @@
 package controller.impl
 
-import model.data.*
+import data.*
 
 import controller.ControllerInterface
 

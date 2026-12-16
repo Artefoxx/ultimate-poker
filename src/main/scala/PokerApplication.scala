@@ -1,10 +1,12 @@
-import model.data.*
+import data.*
 import controller.ControllerInterface
-import model.{ModelInterface}
 import view.{ViewInterface, TextViewInterface}
 import scala.io.StdIn
 import scala.annotation.tailrec
 import javax.swing.SwingUtilities
+import com.google.inject.Guice
+import view.WindowViewInterface
+import scala.caps.Control
 
 @main def runPokerWithGui(args: String*): Unit =
 
@@ -18,24 +20,22 @@ import javax.swing.SwingUtilities
 
   def openGame(config: GameConfig): Unit =
 
-    val model = ModelInterface.create(config)
+    val module = new PokerModule(
+      config, () =>
+        activeTextUI = None
+        openMenu()
+    )
+    
+    val injector = Guice.createInjector(module)
 
-    val controller = ControllerInterface.create(model)
-
-    val textUI = ViewInterface.createText(controller)
+    val controller = injector.getInstance(classOf[ControllerInterface])
+    val textUI = injector.getInstance(classOf[TextViewInterface])
+    val graphicalUI = injector.getInstance(classOf[WindowViewInterface])
 
     activeTextUI = Some(textUI)
 
     controller.add(textUI)
     textUI.update()
-
-    val graphicalUI = ViewInterface.createGraphical(
-      controller,
-      () =>
-        controller.remove(textUI)
-        activeTextUI = None
-        openMenu()
-    )
 
     graphicalUI.open()
 
