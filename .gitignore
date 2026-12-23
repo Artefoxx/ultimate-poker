@@ -22,3 +22,7 @@ project/target/
 # Metals-generated sbt files
 metals.sbt
 build.sbt.semanticdb
+
+# Generated game saves
+/game.json
+/game.xml

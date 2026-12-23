@@ -116,6 +116,36 @@ class GraphicalUISpec extends AnyWordSpec with Matchers with MockFactory:
 
   "GraphicalUI" should {
 
+    "support Save and Load buttons" in {
+      val path = java.nio.file.Files.createTempFile(
+        "poker-gui-test",
+        ".json"
+      )
+
+      try
+        val fileIO = fileio.FileIOInterface.json(path)
+
+        val controller = ControllerInterface.create(
+          ModelInterface.create(fileIO = fileIO)
+        )
+
+        withController(controller) { (c, gui) =>
+          val saved = c.getGameSnapshot
+
+          button(gui, "Save").doClick(0)
+
+          button(gui, "Check").doClick(0)
+          c.getGameSnapshot.phase shouldBe GamePhase.Flop
+
+          button(gui, "Load").doClick(0)
+
+          c.getGameSnapshot shouldBe saved
+          labels(gui) should contain("Phase: PreFlop")
+          labels(gui) should contain("Action completed")
+        }
+      finally java.nio.file.Files.deleteIfExists(path)
+    }
+
     "display the initial game and valid buttons" in
       withGui(winningDeck) { (c, gui) =>
         gui.title shouldBe "Ultimate Poker"

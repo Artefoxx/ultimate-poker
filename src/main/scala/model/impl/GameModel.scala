@@ -1,10 +1,8 @@
 package model.impl
 
 import data.*
-
-import model.impl.*
-
 import model.*
+import fileio.FileIOInterface
 
 import model.impl.command.{
   GameCommand,
@@ -22,7 +20,8 @@ import scala.util.{Try, Success, Failure}
 
 private[model] class GameModel(
     gameFactory: GameFactory = new StandardGameFactory(),
-    config: GameConfig = GameConfig.default
+    config: GameConfig = GameConfig.default,
+    fileIO: FileIOInterface = FileIOInterface.json()
 ) extends ModelInterface:
 
   private var game: GameState =
@@ -138,3 +137,39 @@ private[model] class GameModel(
 
       case Failure(exception) =>
         Left(exception.getMessage)
+
+  // SE12 - Save game
+  override def save(): Either[String, Unit] =
+    fileIO.save(
+      SavedGame(
+        playerCards = game.playerCards,
+        dealerCards = game.dealerCards,
+        communityCards = game.communityCards,
+        phase = game.phase,
+        playerBalance = game.betting.playerBalance,
+        ante = game.betting.ante,
+        blind = game.betting.blind,
+        playBet = game.betting.playBet,
+        folded = game.betting.folded
+      )
+    )
+
+  // SE12 - Load game
+  override def load(): Either[String, Unit] =
+    fileIO.load().map { saved =>
+      game = GameState(
+        playerCards = saved.playerCards,
+        dealerCards = saved.dealerCards,
+        communityCards = saved.communityCards,
+        phase = saved.phase,
+        betting = BettingState(
+          playerBalance = saved.playerBalance,
+          ante = saved.ante,
+          blind = saved.blind,
+          playBet = saved.playBet,
+          folded = saved.folded
+        )
+      )
+
+      undoManager = UndoManager()
+    }

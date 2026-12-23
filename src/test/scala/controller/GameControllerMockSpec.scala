@@ -67,3 +67,46 @@ class GameControllerMockSpec extends AnyWordSpec with Matchers with MockFactory:
       (() => observer.update()).expects().never()
 
       controller.fold() shouldBe Left("Invalid action")
+
+    "delegate save to the model" in:
+      val model      = mock[ModelInterface]
+      val controller = ControllerInterface.create(model)
+
+      (() => model.save())
+        .expects()
+        .returns(Right(()))
+        .once()
+
+      controller.executeInput("save") shouldBe Right(())
+
+    "notify observers after successful loading" in:
+      val model      = mock[ModelInterface]
+      val observer   = mock[Observer]
+      val controller = ControllerInterface.create(model)
+
+      controller.add(observer)
+
+      (() => model.load())
+        .expects()
+        .returns(Right(()))
+        .once()
+
+      (() => observer.update()).expects().once()
+
+      controller.executeInput("load") shouldBe Right(())
+
+    "not notify observers after failed loading" in:
+      val model      = mock[ModelInterface]
+      val observer   = mock[Observer]
+      val controller = ControllerInterface.create(model)
+
+      controller.add(observer)
+
+      (() => model.load())
+        .expects()
+        .returns(Left("Load failed"))
+        .once()
+
+      (() => observer.update()).expects().never()
+
+      controller.load() shouldBe Left("Load failed")
