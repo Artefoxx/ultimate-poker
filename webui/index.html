@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Ultimate Poker — Save Viewer</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script src="app.js" defer></script>
+</head>
+
+<body>
+    <main id="app" v-cloak>
+
+        <header>
+            <h1>Ultimate Poker</h1>
+            <p>Saved Game Viewer</p>
+        </header>
+
+        <section class="upload-panel">
+            <label for="save-file">Open saved game</label>
+
+            <input id="save-file"
+                   type="file"
+                   accept=".json,.xml"
+                   @change="loadFile">
+
+            <p v-if="fileName">{{ fileName }}</p>
+            <p v-if="error" class="error">{{ error }}</p>
+        </section>
+
+        <template v-if="game">
+
+            <section class="stats">
+                <div>
+                    <span>Balance</span>
+                    <strong>{{ game.playerBalance }}</strong>
+                </div>
+
+                <div>
+                    <span>Phase</span>
+                    <strong>{{ game.phase }}</strong>
+                </div>
+
+                <div>
+                    <span>Ante</span>
+                    <strong>{{ game.ante }}</strong>
+                </div>
+
+                <div>
+                    <span>Blind</span>
+                    <strong>{{ game.blind }}</strong>
+                </div>
+
+                <div>
+                    <span>Play Bet</span>
+                    <strong>{{ game.playBet }}</strong>
+                </div>
+
+                <div>
+                    <span>Folded</span>
+                    <strong>{{ game.folded ? 'Yes' : 'No' }}</strong>
+                </div>
+            </section>
+
+            <section class="poker-table">
+                <div v-for="section in sections"
+                     :key="section.title"
+                     class="card-section">
+
+                    <h2>{{ section.title }}</h2>
+
+                    <div class="cards">
+                        <div v-for="(card, index) in section.cards"
+                             :key="index"
+                             class="playing-card"
+                             :class="{ red: isRed(card.suit) }">
+
+                            <span>{{ rankLabel(card.rank) }}</span>
+                            <span>{{ suitSymbol(card.suit) }}</span>
+
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </template>
+
+        <p v-else class="empty-state">
+            Select a JSON or XML save file to view your game.
+        </p>
+
+    </main>
+</body>
+</html>

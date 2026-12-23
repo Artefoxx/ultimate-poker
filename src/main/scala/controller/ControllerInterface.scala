@@ -31,6 +31,10 @@ trait ControllerInterface:
 
   def remove(observer: Observer): Unit
 
+  def save(): Either[String, Unit]
+
+  def load(): Either[String, Unit]
+
 object ControllerInterface:
 
   def create(model: ModelInterface): ControllerInterface =

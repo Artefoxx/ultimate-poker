@@ -54,6 +54,9 @@ private[view] class GraphicalUI(
   private val undoButton = new Button("Undo")
   private val redoButton = new Button("Redo")
 
+  private val saveButton = new Button("Save")
+  private val loadButton = new Button("Load")
+
   private val nextRoundButton = new Button("Next Round")
 
   private val menuButton = new Button("<- Main Menu")
@@ -134,6 +137,8 @@ private[view] class GraphicalUI(
     contents += undoButton
     contents += redoButton
     contents += nextRoundButton
+    contents += saveButton
+    contents += loadButton
 
   private val tablePanel = new GridPanel(3, 1):
 
@@ -179,7 +184,9 @@ private[view] class GraphicalUI(
     undoButton,
     redoButton,
     nextRoundButton,
-    menuButton
+    menuButton,
+    saveButton,
+    loadButton
   )
 
   reactions += {
@@ -209,6 +216,12 @@ private[view] class GraphicalUI(
 
     case ButtonClicked(`nextRoundButton`) =>
       showResult(controller.nextRound())
+
+    case ButtonClicked(`saveButton`) =>
+      showResult(controller.save())
+
+    case ButtonClicked(`loadButton`) =>
+      showResult(controller.load())
 
     case ButtonClicked(`menuButton`) =>
 

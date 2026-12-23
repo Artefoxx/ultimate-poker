@@ -7,8 +7,13 @@ import javax.swing.SwingUtilities
 import com.google.inject.Guice
 import view.WindowViewInterface
 import scala.caps.Control
+import fileio.FileIOInterface
 
 @main def runPokerWithGui(args: String*): Unit =
+
+  val fileIO =
+    if args.contains("--xml") then FileIOInterface.xml()
+    else FileIOInterface.json()
 
   var activeTextUI: Option[TextViewInterface] = None
 
@@ -21,15 +26,18 @@ import scala.caps.Control
   def openGame(config: GameConfig): Unit =
 
     val module = new PokerModule(
-      config, () =>
+      config,
+      () =>
         activeTextUI = None
         openMenu()
+      ,
+      fileIO
     )
-    
+
     val injector = Guice.createInjector(module)
 
-    val controller = injector.getInstance(classOf[ControllerInterface])
-    val textUI = injector.getInstance(classOf[TextViewInterface])
+    val controller  = injector.getInstance(classOf[ControllerInterface])
+    val textUI      = injector.getInstance(classOf[TextViewInterface])
     val graphicalUI = injector.getInstance(classOf[WindowViewInterface])
 
     activeTextUI = Some(textUI)

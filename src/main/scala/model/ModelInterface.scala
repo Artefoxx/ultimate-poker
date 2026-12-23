@@ -4,6 +4,8 @@ import data.*
 
 import model.impl.GameModel
 
+import fileio.FileIOInterface
+
 trait ModelInterface:
 
   def getGameSnapshot: GameSnapshot
@@ -18,11 +20,15 @@ trait ModelInterface:
 
   def nextRound(): Either[String, Unit]
 
+  def save(): Either[String, Unit]
+
+  def load(): Either[String, Unit]
+
 object ModelInterface:
 
-
   def create(
-      config: GameConfig = GameConfig.default
+      config: GameConfig = GameConfig.default,
+      fileIO: FileIOInterface = FileIOInterface.json()
   ): ModelInterface =
 
-    new GameModel(config = config)
+    new GameModel(config = config, fileIO = fileIO)

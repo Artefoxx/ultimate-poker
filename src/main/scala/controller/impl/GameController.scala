@@ -5,7 +5,7 @@ import data.*
 import controller.ControllerInterface
 
 import observer.{Observer, Observable}
-import model.{ModelInterface}
+import model.ModelInterface
 import scala.util.Try
 
 private[controller] class GameController(model: ModelInterface)
@@ -66,6 +66,12 @@ private[controller] class GameController(model: ModelInterface)
   override def nextRound(): Either[String, Unit] =
     handleResult(model.nextRound())
 
+  override def save(): Either[String, Unit] =
+    model.save()
+
+  override def load(): Either[String, Unit] =
+    handleResult(model.load())
+
   override def executeInput(input: String): Either[String, Unit] =
 
     val normalizedInput = input.trim.toLowerCase
@@ -89,6 +95,12 @@ private[controller] class GameController(model: ModelInterface)
 
           case None =>
             Left("Unknown command")
+
+      case "save" =>
+        save()
+
+      case "load" =>
+        load()
 
       case _ =>
         Left("Unknown command")

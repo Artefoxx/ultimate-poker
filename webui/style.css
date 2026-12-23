@@ -1,0 +1,137 @@
+* {
+    box-sizing: border-box;
+}
+
+[v-cloak] {
+    display: none;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #111d17;
+    color: #ebe6d7;
+    font-family: Arial, sans-serif;
+}
+
+#app {
+    max-width: 1000px;
+    margin: auto;
+    padding: 32px 20px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+h1 {
+    color: #c8aa6e;
+    font-size: 36px;
+    margin-bottom: 8px;
+}
+
+header p {
+    color: #a4b4aa;
+}
+
+.upload-panel {
+    background: #21382b;
+    border: 1px solid #536a59;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.upload-panel label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+input[type="file"] {
+    max-width: 100%;
+    color: #ebe6d7;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.stats > div {
+    background: #21382b;
+    padding: 16px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.stats span {
+    display: block;
+    color: #a4b4aa;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.stats strong {
+    color: #c8aa6e;
+    font-size: 22px;
+}
+
+.poker-table {
+    background: #214d36;
+    border: 3px solid #c8aa6e;
+    border-radius: 24px;
+    padding: 24px;
+}
+
+.card-section {
+    text-align: center;
+    padding: 14px 0;
+}
+
+.card-section h2 {
+    font-size: 16px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+}
+
+.cards {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.playing-card {
+    width: 76px;
+    height: 108px;
+    background: #faf7ee;
+    color: #17241d;
+    border-radius: 9px;
+    box-shadow: 0 4px 8px #0005;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.playing-card.red {
+    color: #b32632;
+}
+
+.error {
+    color: #ff9090;
+}
+
+.empty-state {
+    text-align: center;
+    color: #a4b4aa;
+    padding: 40px;
+}
